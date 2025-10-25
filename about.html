@@ -1,0 +1,2296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nebula Cosmos — About</title>
+<style>
+:root{
+  --bg:#000; --fg:#e9e9e9; --muted:#bdbdbd;
+  --line:rgba(255,255,255,.42);
+  --card:rgba(255,255,255,.03);
+  --parallaxY: 0px; 
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+
+body{
+  margin:0; 
+  background:var(--bg); 
+  color:var(--fg);
+  font:16px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+}
+
+body.about * {
+  font-size: 0.92rem;  
+  letter-spacing: .005em; 
+  line-height: 1.32; 
+}
+
+#starfield{
+  position: fixed;
+  inset: 0;
+  z-index: -3;  
+  pointer-events: none;
+  background: transparent;
+}
+
+.corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.corner::before,
+.corner::after {
+  content: '';
+  position: absolute;
+  background: rgb(255, 255, 255);
+}
+
+.corner::before { width: 100%; height: 1.5px; top: 0; left: 0; }
+.corner::after  { width: 1.5px; height: 100%; top: 0; left: 0; }
+
+.corner.tl { top: 20px; left: 20px; }
+.corner.tr { top: 20px; right: 20px; transform: rotateY(180deg); }
+.corner.bl { bottom: 20px; left: 20px; transform: rotateX(180deg); }
+.corner.br { bottom: 20px; right: 20px; transform: rotate(180deg); }
+
+.frame-corners::before,
+.frame-corners::after,
+.frame-corners span::before,
+.frame-corners span::after {
+  background: rgba(255,255,255,0.08);
+}
+
+.frame-border {
+  position: absolute;
+  background: rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.frame-border.top,
+.frame-border.bottom {
+  left: 40px; 
+  right: 40px;
+  height: 1px;
+}
+.frame-border.left,
+.frame-border.right {
+  top: 40px; 
+  bottom: 40px;
+  width: 1px;
+}
+.frame-border.top    { top: 10px; }
+.frame-border.bottom { bottom: 10px; }
+.frame-border.left   { left: 10px; }
+.frame-border.right  { right: 10px; }
+
+.hero{
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  position: relative;
+  padding-inline: clamp(16px,4vw,40px);
+  isolation: isolate; 
+  will-change: transform, opacity;
+  padding-bottom: clamp(20px, 6vh, 60px);
+  z-index: 10;
+}
+
+
+.hero-label{
+  position:absolute;
+  top:2.6rem;
+  text-align:center;
+  font-size: clamp(10px,1vw,13px);
+  letter-spacing:-0.03em;
+  color:rgba(255,255,255,.78);
+  text-transform:uppercase;
+  opacity:0;
+  filter:blur(6px);
+  animation: fadeBlur .8s ease .2s forwards;
+  z-index:20;
+  pointer-events:none;
+}
+
+.hero-label span{
+  display:block;
+  margin-bottom:6px;
+}
+
+.hero-label .chevron{
+  width: 0;
+  height: 0;
+  margin-inline:auto;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+  border-top: 10px solid rgba(255,255,255,.8);
+  opacity:.8;
+}
+
+.hero-label .chevron{
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+}
+
+.is-stuck .hero-label{
+  left:50%;
+  transform:translateX(-50%);
+}
+
+.hero .hair{
+  width:1px; 
+  height:120px; 
+  opacity:.55;
+  background: linear-gradient(180deg, transparent, var(--line), transparent);
+  will-change: transform, opacity;
+}
+.hero .hair.top{ align-self:start; margin-top: 6svh; }
+.hero .hair.bot{ align-self:end;   margin-bottom: 6svh; }
+
+.hero .hero-center{ display:flex; flex-direction:column; align-items:center; }
+
+.hero h1{
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(36px, 3.6vw, 50px);
+  letter-spacing: -0.06em;
+  line-height: 1.0;
+  margin: 0;
+  position: sticky; top: 0; z-index: 2;
+  width: 100%;
+  padding: 2px 0;
+  background: transparent; 
+  backdrop-filter: none;
+  opacity: 0; 
+  filter: blur(12px);
+  animation: fadeBlur 1.2s ease forwards;
+  transition: font-size .38s ease, letter-spacing .38s ease,
+              padding .38s ease, background .38s ease, opacity .38s ease;
+}
+
+.hero h1.is-stuck{
+  font-size: clamp(22px, 4vw, 40px);
+  letter-spacing: -0.03em;
+  padding: 2px 0;
+  opacity: .98;
+  backdrop-filter: blur(8px);
+}
+
+.hero .kicker{
+  margin-top:.1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(9px, .72vw, 11px);
+  letter-spacing: .08em;
+  position: relative;
+  z-index: 2;
+  opacity: 0; filter: blur(12px);
+  animation: fadeBlur 1.2s ease forwards;
+  animation-delay: .6s;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-14svh;
+  transform:translateX(-50%) translateY(var(--parallaxY));
+  width:min(120vmin, 1400px);
+  height:min(120vmin, 1400px);
+  border-radius:50%;
+  z-index:0;
+  pointer-events:none;
+  will-change: transform, opacity;
+}
+
+.enter-btn{
+  --size: 45px; 
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 0;               
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;  
+  box-shadow: 0 0 10px rgba(255,255,255,0.3); 
+  transition: width .35s ease, height .35s ease,
+              border-radius .35s ease, opacity .35s ease,
+              transform .2s ease, background .25s ease;
+  z-index: 20;
+}
+
+.enter-icon{
+  width: 100%; 
+  height: 100%; 
+  display:block;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.enter-text{
+  position:absolute; 
+  inset:0;
+  display:flex; 
+  align-items:center; 
+  justify-content:center;
+  font-size: 14px; 
+  letter-spacing: 0.02em; 
+  color:#fff;
+  opacity:1; 
+  transform: translateY(2px);
+  transition: opacity .25s ease, transform .25s ease;
+  white-space: nowrap; 
+  user-select: none;
+}
+
+.enter-btn:hover{
+  width: 300px;  
+  height: 45px; 
+  border-radius: 28px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid #fff; 
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+
+.enter-btn:hover .enter-icon{
+  opacity:0; transform: scale(.92);
+}
+
+.enter-btn:hover .enter-text{
+  opacity:1; transform: translateY(0);
+}
+
+.enter-btn:focus-visible{
+  outline:2px solid #fff; 
+  outline-offset:4px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .enter-btn, .enter-icon, .enter-text{ transition: none !important; }
+}
+
+.enter-btn.enter--inline{
+  position: relative;  
+  left:auto; top:auto; transform:none;
+  opacity: 1; 
+  --size:45px; width:var(--size); height:var(--size);
+}
+
+.enter-btn.enter--inline .enter-text{
+  font-size:14px; letter-spacing:.02em;
+  opacity:0; transform: translateY(2px);
+}
+
+.enter-btn.enter--inline:hover{
+  width:300px; height:45px; border-radius:28px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid #fff; backdrop-filter: blur(.5px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+.enter-btn.enter--inline:hover .enter-icon{ opacity:0; transform: scale(.92); }
+.enter-btn.enter--inline:hover .enter-text{ opacity:1; transform:none; }
+
+body.enter-hover #frostOverlay{ opacity:1; }  /* 首页就是这样控制的 */  /* :contentReference[oaicite:3]{index=3} */
+
+
+#frostOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35); 
+  backdrop-filter: blur(12px); 
+  opacity: 0;
+  pointer-events: none; 
+  transition: opacity 0.4s ease;
+  z-index: 15;   
+}
+
+body.enter-hover #frostOverlay {
+  opacity: 1;
+}
+
+.join-wrapper{ display:flex; justify-content:center; }
+.join-wrapper .enter-btn{
+  position: relative; 
+  left:auto; top:auto; transform:none;
+  opacity: 1; 
+  --size:45px; width:var(--size); height:var(--size);
+}
+
+.join-wrapper .enter-text{
+  font-size:14px;  
+  letter-spacing: .02em;
+  opacity:0; transform: translateY(2px);
+}
+.join-wrapper .enter-btn:hover .enter-text{ opacity:1; transform:none; }
+
+.join-wrapper .enter-btn:hover .enter-icon{ opacity:0; transform: scale(.92); }
+
+body.enter-hover #frostOverlay{ opacity:1; }
+
+.section{
+  padding: clamp(48px,10vw,120px)  clamp(16px,5vw,64px);
+}
+.divider{
+  width:1px; height:92px; margin: 28px auto 44px;
+  background: linear-gradient(180deg, transparent, var(--line), transparent);
+  opacity:.6;
+  position: relative;
+  overflow: visible;
+  animation: divider-breathe 3.6s ease-in-out infinite;
+}
+
+.divider::before{
+  content:"";
+  position:absolute; left:50%; top:-18px; transform:translateX(-50%);
+  width:1px; height:36px; 
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.8), transparent);
+  filter: blur(1px);
+  animation: divider-scan 2.4s linear infinite;
+  opacity:.35;
+}
+@keyframes divider-breathe{
+  0%,100%{ opacity:.55; transform: translateY(0); }
+  50%{ opacity:.9;  transform: translateY(-2px); }
+}
+@keyframes divider-scan{
+  0%{ transform:translate(-50%, 0); }
+  100%{ transform:translate(-50%, 110%); }
+}
+
+.orb-section{
+  position: relative;
+  min-height: 78vh; 
+  display: grid; 
+  place-items: center;
+  margin: 0 0 clamp(48px,10vh,96px); 
+  overflow: visible;
+  isolation: isolate;
+  margin-top: -16vh;
+  overflow: visible;
+}
+
+.orb-section::before,
+.orb-ix,
+.orb-copy{
+  transform: none !important;
+}
+
+.orb-section::before{
+  content:"";
+  position:absolute; inset:0;
+  margin: auto;
+  width:min(120vmin, 1400px);
+  height:min(120vmin, 1400px);
+  border-radius:50%;
+  background:
+    radial-gradient(60% 60% at 50% 40%,
+      rgba(255,255,255,.12), rgba(255,255,255,.04) 45%, transparent 70%),
+    radial-gradient(100% 100% at 50% 60%,
+      rgba(0,0,0,.12), rgba(0,0,0,.58) 60%, rgba(20, 20, 20, 0.92) 90%);
+  box-shadow:
+    0 -1px 0 rgba(255,255,255,.06) inset,
+    0 40px 160px rgba(221, 221, 221, 0.3);
+  filter:blur(10px);
+  z-index: 0;
+  transform: translateZ(0);
+}
+
+.orb-copy{
+  position: sticky;
+  top: 12vh;
+  z-index: 1;
+  max-width: min(60ch, 70vw);
+  text-align: center;
+  font-size: clamp(14px, 1.6vw, 20px);
+  line-height: 1.5;
+  letter-spacing:.01em;
+  color:#e9e9e9;
+  text-shadow: 0 0 .5px rgba(255,255,255,.35);
+  transform: translateY(calc(-0.5 * var(--orb-lift))) !important;
+  animation: fadeBlur 1.2s ease forwards;
+}
+
+.section:first-of-type { padding-top: 0; }  
+
+.orb-section{
+  --orb-lift: 22vh; 
+  overflow: visible;
+}
+
+.orb-section::before{
+  transform: translateY(calc(var(--parallaxY, 0px) - var(--orb-lift, 0px))) !important;
+}
+
+.orb-copy{
+  transform: translateY(calc(-0.5 * var(--orb-lift))) !important;
+}
+
+.orb-section .axis{
+  position:absolute; 
+  left:50%; 
+  transform:translateX(-50%);
+  width:1px; 
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.8));
+  opacity:.7;
+}
+.orb-section .axis.top{ top:0; height: 28vh; }
+.orb-section .axis.bot{ bottom:0; height: 28vh; }
+
+.orb-section::before{ transform: translateY(var(--parallaxY,0)); will-change: transform; }
+
+.orb-ix {
+  position: fixed;
+  top: 40vh; 
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 68vmin;
+  height: 68vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255,255,255,0.08) 0%,
+    rgba(0,0,0,0.95) 70%,
+    rgba(0,0,0,1) 100%
+  );
+  filter: blur(10px);
+  pointer-events: none;  
+  z-index: -1; 
+}
+
+.orb-ui{
+  width:min(120vmin, 1400px);
+  height:min(120vmin, 1400px);
+}
+
+#dashRing{ filter: url(#softBlur); opacity:.55 }
+
+.timeline{
+  position:relative;
+  margin:0 auto;
+  max-width:1100px;
+  padding:80px 0 140px;
+  --axis-width: 1px; --axis-gap: 0px;
+}
+
+.timeline::before{
+  content:"";
+  position:absolute;
+  left: 50%;
+  width: var(--axis-width);
+  transform: translateX(-50%);
+  top:0; 
+  bottom:0;
+  width:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.7),
+    rgba(255,255,255,.1)
+  );
+  opacity: .6;
+}
+
+.t-item{
+  display:grid;
+  grid-template-columns: minmax(200px,1fr) 1fr minmax(200px,1fr);
+  gap: clamp(18px,4vw,40px);
+  margin: clamp(40px,8vh,110px) 0;
+  align-items:start;
+  position:relative;
+}
+
+.timeline .t-item{
+  display: grid;             
+  grid-template-columns:
+    minmax(260px, 1fr)
+    var(--axis-width)
+    minmax(260px, 1fr);
+  column-gap: var(--axis-gap);
+  align-items: start;
+  margin:0;
+  padding:0;
+  row-gap: 0;
+}
+.timeline .t-item.step{ display: grid; }
+
+.t-item.left  .t-card{ transform: translateX(16px); grid-column:1 / 2; justify-self:end;  }
+.t-item.left  .node  { grid-column:2 / 3; justify-self:center; }
+.t-item.right .t-card{ transform: translateX(-16px); grid-column:3 / 4; justify-self:start; }
+.t-item.right .node  { grid-column:2 / 3; justify-self:center; }
+
+.t-card {
+  aspect-ratio: 1 / 1;    
+  width: clamp(240px, 26vw, 340px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; 
+  padding: clamp(8px, 1.2vw, 14px);
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: none;
+  border-radius: 0;    
+}
+
+.t-card p {
+  font-size: .75rem;
+  opacity: .8;
+  line-height: 1.35;
+  margin: -.5rem 0 0;
+}
+
+.t-item.left  .t-card > * { text-align: left; }
+.t-item.right .t-card > * { text-align: right; }
+
+.node{
+  width:5px; 
+  height:5px;
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,.1);
+}
+
+.t-item.left  .node,
+.t-item.right .node{
+  top:0;  
+}
+.t-item + .t-item .node{
+  top:auto;
+  bottom:0;   
+}
+
+@media(max-width:720px){
+  .t-item{
+    grid-template-columns:1fr;
+    text-align:center;
+  }
+  .t-item .t-card{
+    justify-self:center;
+    text-align:left;
+  }
+  .t-item .node{
+    order:-1;
+    margin-bottom:12px;
+  }
+}
+
+.step{ 
+  display:flex; 
+  justify-content:center; }
+
+.card{
+  max-width: 760px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: clamp(18px,3vw,32px) clamp(20px,4vw,40px);
+  box-shadow: 0 10px 40px rgba(0,0,0,.36);
+
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .7s ease, transform .7s ease, filter .7s ease;
+  filter: blur(2px);
+}
+.step.in-view .card{ opacity:1; transform:none; filter:none; }
+
+.step.in-view .card > *{ opacity:1; transform:none; }
+
+.reveal{ 
+  opacity:0; 
+  transform: translateY(12px); 
+  filter: blur(6px);
+  transition: opacity .7s ease, transform .7s ease, filter .7s ease; 
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal.away {
+  opacity:0; 
+  transform: translateY(-40px); 
+  filter: blur(2px); 
+}
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fade-out{ from { opacity: 1 } to { opacity: 0 } }
+::view-transition-old(root){ animation: .24s ease both fade-out; }
+::view-transition-new(root){ animation: .28s ease .04s both fade-in; }
+
+@keyframes fadeBlur{
+  0%  {opacity:0; filter:blur(12px); transform: translateY(12px);}
+  60% {opacity:1; filter:blur(6px);  transform: translateY(4px);}
+  100%{opacity:1; filter:blur(0);    transform: translateY(0);}
+}
+
+.rail{
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 860;    
+  pointer-events: auto;
+}
+
+.rail .sq{
+  width: 14px;
+  height: 14px;
+  display: block;
+  background: rgba(255,255,255,.15);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset;
+  opacity: .55;
+  transition: opacity .2s ease, transform .2s ease, background .2s ease;
+  cursor: pointer;
+}
+
+.rail .sq:hover,
+.rail .sq:focus{ 
+  opacity: 1; 
+  background: rgba(255,255,255,.9);
+  transform: translateX(2px); 
+  outline: none;
+}
+
+.rail .sq::after{
+  content: attr(data-label);
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 12px/1.2 system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  color: rgba(255,255,255,.8);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.rail .sq:hover::after,
+.rail .sq:focus::after{
+  opacity: .95;
+  transform: translateY(-50%) translateX(2px);
+}
+
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+}
+
+#previewBackdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);  
+  backdrop-filter: blur(12px); 
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;      
+  transition: opacity .25s ease;
+  z-index: 800;    
+}
+
+#previewBackdrop.show{
+  opacity: 1;
+  pointer-events: auto;   
+}
+
+#railPreview, #railPreview *{
+  font: 12px/1.2 system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  letter-spacing: .02em;
+}
+
+#railPreview{
+  position: fixed;
+  left:50%; top:50%;
+  transform: translate(-50%, -50%);
+  width: 70vw; 
+  height: 70vh; 
+  border-radius:14px; 
+  overflow:hidden; 
+  opacity:0; 
+  pointer-events:none;
+  background: radial-gradient(120% 120% at 10% 0%, rgba(255,255,255,.06), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.14); 
+  backdrop-filter: blur(8px);
+  transition: opacity .22s ease, transform .22s ease; 
+  z-index:820; 
+}
+
+#railPreview.show{
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.02); 
+  pointer-events: auto; 
+}
+
+#railPreview .rp-media{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe-wrap{ position:absolute; inset:0; border-radius: 0; overflow: visible;  }
+
+.rp-iframe{
+  position:absolute; top:0; left:0;
+  width:1280px; height:800px;
+  transform-origin: 0 0;
+  border:0;
+  filter:saturate(1.02) brightness(.96);
+  transition: transform .28s ease, filter .28s ease;
+}
+
+.zoom-icon{
+  position:absolute; 
+  right:12px;
+  bottom:12px;
+  display:inline-flex; 
+  align-items:center; 
+  justify-content:center;
+  width:28px; height:28px; 
+  border-radius: 999px;
+  color: rgba(255,255,255,.75);
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(6px);
+  opacity: 0;           
+  transform: scale(.96);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease, color .2s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3; 
+}
+
+#railPreview.show .zoom-icon{
+  opacity: 1;
+  transform: scale(1);
+}
+
+#leftRail .sq.active,
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 10px rgba(255,255,255,.35);
+}
+
+#leftRail .sq.active,
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 10px rgba(255,255,255,.35);
+}
+
+.zoom-icon:hover{ background: rgba(255,255,255,.12); color:#fff; }
+
+.toggle-ui{
+  position: absolute; 
+  right: 50%; 
+  transform: translateX(50%);
+  bottom: 18px;
+  z-index: 5;
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 18px;
+  background-color: rgba(255,255,255,0.08);
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  pointer-events: auto;
+}
+
+.btn{
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items:center;
+  cursor: pointer;
+}
+
+.icon.burger{
+  width: 18px;
+  height: 14px;
+  background: repeating-linear-gradient(
+     to bottom, #fff 0 2px, transparent 2px 6px
+  );
+  opacity:.9; 
+  transition: transform .25s ease, opacity .2s;
+}
+
+.icon.burger::before,
+.icon.burger::after{
+  content:""; 
+  position:absolute; 
+  left:0; 
+  right:0; 
+  top:50%;
+  height:2px; 
+  background:#fff; 
+  border-radius:2px; 
+  opacity:0;
+  transform-origin:50% 50%; 
+  transform: translateY(-1px) rotate(0deg);
+  transition: opacity .2s, transform .25s;
+}
+
+.btn:active .icon.burger{ transform: scale(.94); opacity:.75; }
+
+#navOverlay{ 
+  position: fixed; 
+  inset:0; 
+  z-index:900; 
+  background:rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(12px); 
+  backdrop-filter: blur(12px);
+  opacity:0; 
+  pointer-events:none; 
+  transition:opacity .28s ease;
+}
+
+#navMenu{ 
+  position: fixed; 
+  inset:0; 
+  display:grid; 
+  place-items:center;
+  z-index:1000; 
+  opacity:0; 
+  pointer-events:none; 
+  visibility:hidden;  
+  transform: translateY(8px) scale(.995);
+  transition: opacity .28s, transform .28s; 
+  isolation:isolate;
+}
+
+body:not(.nav-open) #navMenu .panel,
+body:not(.nav-open) #navMenu .panel *{
+  pointer-events:none !important;
+}
+body.nav-open #navMenu{
+  opacity:1; transform:none;
+  pointer-events:auto;
+  visibility:visible;
+}
+
+#navMenu, #navMenu * {
+  filter: none !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#navMenu .panel{
+  text-align: center; 
+  pointer-events: auto;
+}
+
+#navMenu .panel a{
+  display: block;
+  font-size: clamp(28px, 4.5vw, 48px);
+  letter-spacing: .02em;
+  color: #fff; 
+  text-decoration: none;
+  margin: .35em 0; 
+  opacity:.92;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#navMenu .panel a:hover{ opacity:1; transform: translateY(-1px); }
+
+body.nav-open #navOverlay{ opacity: 1; pointer-events: auto; }
+body.nav-open #navMenu{ opacity: 1; transform: none; pointer-events:none;}
+body.nav-open .toggle-ui{
+  opacity: 0;
+  filter: blur(2px);
+  pointer-events: none;
+  transition: opacity .2s ease, filter .2s ease;
+}
+
+body.nav-open #galaxy,
+body.nav-open .orbit-wrap,
+body.nav-open #dotword,
+body.nav-open #particles{
+  filter: blur(4px) brightness(.9);
+  transition: filter .25s ease;
+}
+
+body.nav-open .icon.burger{ background: transparent; }
+body.nav-open .icon.burger::before{ opacity:1; transform: translateY(-1px) rotate(45deg); }
+body.nav-open .icon.burger::after { opacity:1; transform: translateY(-1px) rotate(-45deg); }
+
+@media (pointer: coarse){
+  .btn{ width:56px;height:56px; }
+}
+
+
+#uiLayer { 
+  position: fixed; 
+  inset: 0; 
+  z-index: 800; 
+  pointer-events: none; 
+}
+
+#uiLayer .toggle-ui,
+#uiLayer #enterButton { pointer-events: auto; }
+
+#centerShield{ 
+  position: absolute; 
+  inset: 0; 
+  z-index: 4; 
+  pointer-events: auto; 
+  }
+
+#centerShield[hidden] { display: none !important; }
+
+#cursorLens{
+  position: fixed; 
+  width: 240px; 
+  height: 240px;
+  margin-left: -120px; 
+  margin-top: -120px; 
+  border-radius: 50%;
+  pointer-events: none; 
+  z-index: 12;
+  backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  -webkit-backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  background: radial-gradient(closest-side, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
+  opacity: .0; 
+  transition: opacity .25s ease;
+}
+
+.chevron-bottom {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 15vh; 
+    opacity: 0.9;
+    pointer-events: none;
+    animation: floatMarker 3s ease-in-out infinite;
+}
+
+.back-top{
+  position: fixed;
+  right: 0.2vw;
+  bottom: 1vh; 
+  transform: translateX(-50%) translateY(8px);
+  width: 30px; 
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(30,30,30,.85);
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: grid; place-items: center;
+  z-index: 1400;   
+  cursor: pointer;
+  opacity: 0; visibility: hidden;
+  transition: opacity .28s ease, transform .28s ease, box-shadow .28s ease;
+}
+
+.back-top.show{
+  opacity: 1; visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.back-top:hover,
+.back-top:focus-visible{
+  box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.08) inset;
+  outline: none;
+}
+
+.bt-chevron{
+  width: 8px; 
+  height: 8px;
+  border-left: 1px solid currentColor;
+  border-top:  1px solid currentColor;
+  transform: rotate(45deg) translateY(2px); 
+}
+
+.orbit-wrap{
+  position: fixed;   
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.orbit{
+  position:relative;
+  width: clamp(420px, 52vmin, 680px); 
+  height: clamp(420px, 52vmin, 680px);
+  border-radius:50%;
+  animation: orbit-spin 94s linear infinite;
+}
+
+@keyframes orbit-spin{
+  to{ transform:rotate(360deg); }
+}
+
+.orb{
+  position:absolute;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 0 6px rgba(255,255,255,.2);
+  transition:transform .2s, box-shadow .2s;
+}
+
+.orb:hover{
+  transform:scale(1.22);
+  box-shadow:0 0 8px rgba(255,255,255,.4);
+}
+
+.orbit .orb:nth-child(1){ top:0; left:50%; transform:translate(-50%,-50%); }
+.orbit .orb:nth-child(2){ top:15%; right:10%; }
+.orbit .orb:nth-child(3){ right:0; top:50%; transform:translate(50%,-50%); }
+.orbit .orb:nth-child(4){ bottom:15%; right:10%; }
+.orbit .orb:nth-child(5){ bottom:0; left:50%; transform:translate(-50%,50%); }
+.orbit .orb:nth-child(6){ bottom:15%; left:10%; }
+.orbit .orb:nth-child(7){ left:0; top:50%; transform:translate(-50%,-50%); }
+.orbit .orb:nth-child(8){ top:15%; left:10%; }
+
+.orbit::after{
+  content:"";
+  position:absolute; inset:0;
+  border-radius:50%;
+  border:1px dotted rgba(255,255,255,.06);
+  animation: orbit-dots 18s linear infinite;
+}
+
+.orbit-wrap::before{
+  content:"";
+  position:absolute;
+  width:160%;
+  height:2px;
+  background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.26) 50%, rgba(255,255,255,0) 100%);
+  filter:blur(2px);
+  transform:rotate(22deg);
+  opacity:.18;
+}
+
+.orbit-wrap.secondary {
+  animation: drift 42s linear infinite reverse;
+  opacity: .75;
+}
+
+@keyframes drift {
+  to{ transform:rotate(360deg); }
+}
+
+.orbit.second {
+  position:relative;
+  width: clamp(580px, 72vmin, 820px);
+  height: clamp(580px, 72vmin, 820px);
+  border-radius:50%;
+  animation: orbit-spin 140s linear infinite reverse;
+}
+
+.orbit.second::after{
+  content:"";
+  position:absolute; inset:0;
+  border-radius:50%;
+  border:1px dotted rgba(255,255,255,.04);
+  filter:blur(.3px);
+}
+
+.orbit.second .orb:nth-child(1){ top:0; left:50%; transform:translate(-50%,-50%); }
+.orbit.second .orb:nth-child(2){ top:25%; right:2%; }
+.orbit.second .orb:nth-child(3){ right:0; top:50%; transform:translate(50%,-50%); }
+.orbit.second .orb:nth-child(4){ bottom:25%; right:2%; }
+.orbit.second .orb:nth-child(5){ bottom:0; left:50%; transform:translate(-50%,50%); }
+.orbit.second .orb:nth-child(6){ top:50%; left:0; transform:translate(-50%,-50%); }
+
+.orbit.second .orb{
+  width:2px;
+  height:2px;
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 0 4px rgba(255,255,255,.14);
+  backdrop-filter:blur(2px);
+}
+
+@keyframes orbit-dots{
+  to{ transform:rotate(360deg); }
+}
+
+
+#mouseStars{
+  position: fixed;
+  left: 0;
+  top: 18vh;  
+  width: 100vw;
+  height: 52vh; 
+  pointer-events: none; 
+  z-index: 2;  
+  opacity: .75; 
+}
+
+/* ===== Skills Roller (物理滚筒) ===== */
+#skillsRoller{ 
+  padding: clamp(48px,10vw,120px) clamp(16px,5vw,64px); }
+
+.sr-grid{
+  height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(48px, 6vw, 96px);
+}
+
+.sr-col{
+  height: min(70vh, 640px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+          mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+  cursor: ns-resize;
+  user-select: none;
+}
+.sr-reel{
+  list-style: none; margin:0; padding:0;
+  display: flex; flex-direction: column; gap: 8px;
+  will-change: transform;
+}
+
+.sr-reel li{
+  display: grid; 
+  place-items: center start;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(18px, 2.2vw, 28px);  
+  line-height: 1;
+  padding-block: 8px;
+  color: #ECECEC;       
+  text-shadow: 0 0 0.5px rgba(255,255,255,.25);
+  opacity: .92;
+}
+
+@media (max-width: 640px){
+  .sr-grid{ grid-template-columns: 1fr; }
+  .sr-col{ height: 56vh; }
+}
+@media (prefers-reduced-motion: reduce){
+  .sr-reel{ transform: none !important; }
+}
+
+@media (max-width:640px){
+  .hero::after{ bottom:-18svh; }
+}
+
+/* === Nebula — Unified Tokens === */
+:root{
+  --bg:#000000;
+  --fg:#eaeaea;
+  --muted:#bdbdbd;
+  --line:rgba(255,255,255,.22);
+  --glass:rgba(255,255,255,.08);
+  --glass-strong:rgba(255,255,255,.12);
+
+  --title-case: uppercase;
+  --title-size: clamp(36px, 3.6vw, 50px);
+  --title-track: -0.06em;
+  --kicker-size: clamp(9px, .72vw, 11px);
+  --kicker-track: .08em;
+
+  --section-pad-x: clamp(16px,5vw,64px);
+  --section-pad-y: clamp(48px,10vw,120px);
+
+  --roller-col-gap: clamp(48px, 6vw, 96px);
+  --roller-row-gap: 8px;
+  --roller-mask: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+  --roller-font: clamp(18px, 2.2vw, 28px);
+}
+</style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <div class="frame-corners">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+  
+    <span class="frame-border top"></span>
+    <span class="frame-border left"></span>
+    <span class="frame-border right"></span>
+  </div>
+
+<header class="hero">
+  <div class="hero-label">
+    <span>[ABOUT US]</span>
+    <div class="chevron"></div>
+  </div>
+
+  <div class="hair top"></div>
+
+  <div class="hero-center">
+    <h1>A Constellation of Creative Minds</h1>
+    <div class="kicker">NEBULA COSMOS IS A DREAM OF CONNECTION AND CO-CREATION</div>
+  </div>
+
+  <div class="hair bot"></div>
+
+  <div class="chevron chevron-bottom"></div>
+</header>
+
+<div id="hero-end" style="position:relative;height:1px;"></div>
+
+<main>
+  <div class="section">
+    <div class="divider reveal"></div>
+
+  <section class="orb-section">
+    <div class="orb-ix" aria-hidden="true">
+      <svg class="orb-ui" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="orbGlow" cx="50%" cy="50%" r="65%">
+            <stop offset="0%"  stop-color="rgba(255,255,255,0.18)"/>
+            <stop offset="55%" stop-color="rgba(255,255,255,0.10)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+          </radialGradient>
+          <filter id="softBlur" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+        </defs>
+  
+        <g id="fogFollow" style="mix-blend-mode:screen" opacity=".22" transform="translate(0,0)">
+          <ellipse cx="50" cy="50" rx="58" ry="40" fill="url(#orbGlow)" filter="url(#softBlur)"/>
+          <ellipse cx="56" cy="48" rx="42" ry="30" fill="url(#orbGlow)" filter="url(#softBlur)" opacity=".7"/>
+        </g>
+  
+        <circle id="dashRing" cx="50" cy="50" r="48"
+                fill="none"
+                stroke="rgba(255,255,255,.45)"
+                stroke-width=".12"
+                stroke-dasharray="1.2 2.4"/>
+      </svg>
+    </div>
+
+      <div class="orb-copy reveal">
+        <p>Nebula was born from Echo’s personal vision, a vision shaped by deep curiosity,
+         creative reflection, and a rich cross-disciplinary journey.</p>
+      </div>
+    <span class="axis bot" aria-hidden="true"></span>
+  </section>
+
+  <section id="skillsRoller" class="section">
+    <div class="sr-grid">
+      <div class="sr-col" data-direction="up" data-base="14">
+        <ul class="sr-reel">
+          <li>VISUAL DESIGNER</li><li>ILLUSTRATOR</li><li>DIGITAL ARTIST</li>
+          <li>PKM EXPERT</li><li>DEVELOPER</li><li>CONTENT CREATOR</li>
+          <li>AI FOUNDER</li>
+
+          <li>VISUAL DESIGNER</li><li>ILLUSTRATOR</li><li>DIGITAL ARTIST</li>
+          <li>PKM EXPERT</li><li>DEVELOPER</li><li>CONTENT CREATOR</li>
+          <li>AI FOUNDER</li>
+        </ul>
+      </div> 
+    
+    </div>
+  </section>
+  
+
+    <div class="timeline">
+      <div class="t-item right step">
+        <span class="node"></span>
+        <article class="t-card card">
+          <p>Nebula was born to connect multidisciplinary minds, transform individual expertise into collective brilliance.</p>
+        </article>
+      </div>
+    
+      <div class="t-item left step">
+        <span class="node"></span>
+        <article class="t-card card">
+          <p>As a thinker and explorer, Echo recognized the barriers that often separate fields of knowledge and the challenges in connecting diverse talents. She saw many brilliant minds around her — each a star of wisdom and experience — yet scattered across different orbits, unable to converge into light.</p>
+        </article>
+      </div>
+    
+      <div class="t-item right step">
+        <span class="node"></span>
+        <article class="t-card card">
+          <p>In Nebula Cosmos, we emerged a “Knowledge Constellation” designed to break boundaries, encourage resource sharing, and foster complementary collaboration.</p>
+        </article>
+      </div>
+    
+      <div class="t-item left step">
+        <span class="node"></span>
+        <article class="t-card card">
+          <p>We believe that when these diverse stars of intelligence connect, their collective radiance will illuminate possibilities beyond imagination.</p>
+        </article>
+      </div>
+    
+    </div>
+  </div>
+
+  <div class="join-wrapper" style="margin:8vh 0 12vh; display:flex; justify-content:center;">
+    <button id="joinButton" class="enter-btn enter--inline" aria-label="Join Nebula">
+      <svg class="enter-icon" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(255,255,255,1)" stroke-width="2"/>
+        <circle cx="60" cy="60" r="40" fill="rgba(255,255,255,.50)"/>
+      </svg>
+      <span class="enter-text">READY TO JOIN OUR FLEET?</span>
+    </button>
+  </div>
+
+  <div class="orbit-wrap">
+    <div class="orbit">
+      <span class="orb icon1"></span>
+      <span class="orb icon2"></span>
+      <span class="orb icon3"></span>
+      <span class="orb icon4"></span>
+      <span class="orb icon5"></span>
+      <span class="orb icon6"></span>
+      <span class="orb icon7"></span>
+      <span class="orb icon8"></span>
+    </div>
+
+    <div class="orbit-wrap secondary">
+      <div class="orbit second">
+        <span class="orb small1"></span>
+        <span class="orb small2"></span>
+        <span class="orb small3"></span>
+        <span class="orb small4"></span>
+        <span class="orb small5"></span>
+        <span class="orb small6"></span>
+      </div>
+    </div>
+  </div>
+  
+  <canvas id="mouseStars" aria-hidden="true"></canvas>
+
+
+  <div id="frostOverlay" aria-hidden="true"></div>
+  
+  <div id="leftRail" class="rail">
+    <a href="./index.html"     class="sq" data-label="Home"
+       data-title="Home"
+       data-preview="./index.html" data-type="page"></a>
+  
+    <a href="./cosmosv4.html"  class="sq" data-label="Cosmos"
+       data-title="Cosmos"
+       data-preview="./cosmosv4.html" data-type="page"></a>
+  
+    <a href="./about.html"     class="sq" data-label="About"
+       data-title="About"
+       data-preview="./about.html" data-type="page"></a>
+  
+    <a href="./join.html"      class="sq" data-label="Join"
+       data-title="Join"
+       data-preview="./join.html" data-type="page"></a>
+  </div>
+  
+  <div id="previewBackdrop" aria-hidden="true"></div>
+  
+  <div id="railPreview" aria-hidden="true">
+    <div class="rp-media"></div>
+    <button class="zoom-icon" title="Open page" aria-label="Open page">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M8 3.5H4.5V8M16 3.5H19.5V8M8 20.5H4.5V16M16 20.5H19.5V16"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <div id="uiLayer">
+    <div aria-label="quick actions" class="toggle-ui" role="group">
+      <button aria-label="menu" class="btn left" id="menuBtn" type="button">
+       <span class="icon burger"></span>
+      </button>
+     </div>
+  
+      <div id="centerShield" hidden></div>
+  </div>
+  
+  <div id="cursorLens" aria-hidden="true"></div>
+  
+  <div id="navOverlay" aria-hidden="true"></div>
+  <nav id="navMenu" aria-label="Main">
+    <div class="panel">
+      <a href="./index.html">Home</a>
+      <a href="./cosmosv4.html">Cosmos</a>
+      <a href="./about.html">About</a>
+      <a href="./join.html">Join</a>
+    </div>
+  </nav>
+
+  <button id="backTop" class="back-top" aria-label="Back to top" title="Back to top">
+    <span class="bt-chevron"></span>
+  </button>
+
+  <div class="section" style="height:35vh"></div>
+  
+</main>
+<script>
+  (()=> {
+    const wrap = document.getElementById('skillsRoller');
+    if(!wrap) return;
+    const cols = [...wrap.querySelectorAll('.sr-col')];
+  
+    // 每列状态
+    const state = cols.map(col=>{
+      const reel = col.querySelector('.sr-reel');
+      return {
+        col, reel,
+        offset: 0,
+        velocity: 0,
+        baseSpeed: +(col.dataset.base||14),
+        dir: (col.dataset.direction === 'down' ? 1 : -1),
+        height: 0, half: 0
+      };
+    });
+  
+    function measure(){
+      state.forEach(s=>{
+        s.height = s.reel.scrollHeight;
+        s.half   = s.height / 2;       // 内容复制一遍 → 单份高度 = half
+      });
+    }
+    measure();
+    new ResizeObserver(measure).observe(wrap);
+  
+    // 物理参数（可调）
+    const friction   = 0.92;   // 惯性阻尼（越大越滑）
+    const wheelBoost = 0.6;    // 鼠标滚轮影响力度
+    const dragBoost  = 1.0;    // 拖拽影响力度
+    const maxSpeed   = 240;    // 限速 px/s
+  
+    // 滚轮叠加速度（不阻止页面默认滚动）
+    cols.forEach((col,i)=>{
+      col.addEventListener('wheel',(e)=>{
+        state[i].velocity += e.deltaY * wheelBoost;
+        state[i].velocity = Math.max(-maxSpeed, Math.min(maxSpeed, state[i].velocity));
+      }, {passive:true});
+    });
+  
+    // 拖拽“拨动”
+    cols.forEach((col,i)=>{
+      let dragging=false, lastY=0;
+      col.addEventListener('pointerdown', e=>{
+        dragging = true; lastY = e.clientY;
+        col.setPointerCapture(e.pointerId);
+      });
+      col.addEventListener('pointermove', e=>{
+        if(!dragging) return;
+        const dy = e.clientY - lastY;
+        lastY = e.clientY;
+        state[i].velocity += -dy * dragBoost * 6;
+        state[i].velocity = Math.max(-maxSpeed, Math.min(maxSpeed, state[i].velocity));
+      });
+      const stop = ()=> dragging=false;
+      col.addEventListener('pointerup', stop);
+      col.addEventListener('pointerleave', stop);
+      col.addEventListener('pointercancel', stop);
+    });
+  
+    // 入视才运行，离开暂停（性能友好）
+    let running=false, raf=null, lastT=performance.now();
+    const io = new IntersectionObserver(([entry])=>{
+      const on = entry.isIntersecting && entry.intersectionRatio>0.4;
+      if(on && !running){ running=true; lastT=performance.now(); tick(); }
+      if(!on && running){ running=false; cancelAnimationFrame(raf); raf=null; }
+    }, {threshold:[0,.4,1]});
+    io.observe(wrap);
+  
+    function tick(){
+      const now = performance.now();
+      const dt  = (now - lastT) / 1000;
+      lastT = now;
+  
+      state.forEach(s=>{
+        const base = s.baseSpeed * s.dir;
+        const v = s.velocity + base;
+        s.offset += v * dt;
+  
+        // 半高取模 → 无缝循环
+        if(s.offset >  s.half) s.offset -= s.half;
+        if(s.offset < -s.half) s.offset += s.half;
+  
+        s.reel.style.transform = `translateY(${s.offset}px)`;
+  
+        // 只衰减“额外速度”，基础匀速保持
+        s.velocity *= friction;
+        if(Math.abs(s.velocity) < 0.05) s.velocity = 0;
+      });
+  
+      if(running) raf = requestAnimationFrame(tick);
+    }
+  
+    // 初始让各列有点错相
+    state.forEach((s,i)=>{ s.offset = (i*40) * (i%2?1:-1); });
+  
+    // 如果初始就在视窗里，主动开跑
+    const r = wrap.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ running = true; lastT=performance.now(); tick(); }
+  })();
+  </script>
+<script>
+(() => {
+  const stepIO = new IntersectionObserver((ents)=>{
+    ents.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const step = e.target;
+      step.classList.add('in-view');
+
+      const kids = step.querySelectorAll('.card > *');
+      kids.forEach((el, i)=>{
+        el.style.transitionDelay = `${120 + i*110}ms`;
+      });
+
+      stepIO.unobserve(step);
+    });
+  }, {root:null, threshold:.35, rootMargin:"0px 0px -10% 0px"});
+
+  document.querySelectorAll('.step').forEach(s=>stepIO.observe(s));
+})();
+
+(() => {
+  const title = document.querySelector('.hero h1');
+  const trigger = document.getElementById('hero-end');
+  const io = new IntersectionObserver(([entry])=>{
+    title.classList.toggle('is-stuck', !entry.isIntersecting);
+  }, {threshold:0, rootMargin:"0px 0px -1px 0px"});
+  io.observe(trigger);
+})();
+
+(() => {
+  const hero = document.querySelector('.hero');
+  const io = new IntersectionObserver(([e])=>{
+    const halfVisible = e.intersectionRatio > 0.5;
+    hero.classList.toggle('in-half', halfVisible);
+  }, {threshold: [0, .5, 1]});
+  io.observe(hero);
+})();
+
+/* E) 视差 + 阻尼（半圆与细线） */
+(() => {
+  const root    = document.documentElement;
+  const hairTop = document.querySelector('.hero .hair.top');
+  const hairBot = document.querySelector('.hero .hair.bot');
+
+  let ticking = false, lastY = window.scrollY, eased = lastY;
+
+  const lerp = (a,b,t)=> a+(b-a)*t;
+
+  function onScroll(){
+    lastY = window.scrollY;
+    if(!ticking){
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }
+
+  function update(){
+    eased = lerp(eased, lastY, 0.008);
+
+    const py = -eased * 0.05;
+    root.style.setProperty('--parallaxY', `${py}px`);
+
+    if(hairTop) hairTop.style.transform = `translateY(${eased * 0.015}px)`;
+    if(hairBot) hairBot.style.transform = `translateY(${-eased * 0.015}px)`;
+
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', onScroll, {passive:true});
+  update();
+})();
+
+(() => {
+  function navigateWithTransition(url){
+    if (document.startViewTransition){
+      document.startViewTransition(() => { window.location.href = url; });
+    } else {
+      window.location.href = url;
+    }
+  }
+  document.addEventListener('click', (e)=>{
+    const a = e.target.closest('a[data-transition]');
+    if(!a) return;
+    e.preventDefault();
+    navigateWithTransition(a.href);
+  });
+})();
+
+(() => {
+  const btn = document.getElementById('joinButton');
+  if(!btn) return;
+  btn.addEventListener('mouseenter', ()=> document.body.classList.add('enter-hover'));
+  btn.addEventListener('mouseleave', ()=> document.body.classList.remove('enter-hover'));
+  btn.addEventListener('focus',     ()=> document.body.classList.add('enter-hover'));
+  btn.addEventListener('blur',      ()=> document.body.classList.remove('enter-hover'));
+
+  btn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    const url = 'join.html';
+    if (document.startViewTransition){
+      document.startViewTransition(()=> location.href = url);
+    } else {
+      location.href = url;
+    }
+  });
+})();
+
+   (() => {
+  const host = document.querySelector('.orb-section');
+  const fog  = document.getElementById('fogFollow');
+  const ring = document.getElementById('dashRing');
+  if(!host || !fog || !ring) return;
+
+  const state = { x:.5, y:.5, active:false };
+  function norm(e){
+    const r = host.getBoundingClientRect();
+    state.x = (e.clientX - r.left) / r.width;
+    state.y = (e.clientY - r.top)  / r.height;
+    state.active = true;
+  }
+  host.addEventListener('pointermove', norm, {passive:true});
+  host.addEventListener('pointerleave', ()=> state.active=false);
+
+  const CFG = {
+    fogAmp:  6, 
+    follow: 0.08,  
+    spin:   0.08, 
+    breath: 0.05  
+  };
+
+  let fx=0, fy=0, tx=0, ty=0;
+  let ang = 0;
+
+  function tick(){
+    if(state.active){
+      tx = (state.x - .5) * CFG.fogAmp;
+      ty = (state.y - .5) * CFG.fogAmp;
+    }else{
+      tx *= .98; ty *= .98; // 慢慢回中心
+    }
+    // 阻尼
+    fx += (tx - fx) * CFG.follow;
+    fy += (ty - fy) * CFG.follow;
+    fog.setAttribute('transform', `translate(${fx.toFixed(2)},${fy.toFixed(2)})`);
+
+    const dir = (state.x < .5) ? -1 : 1;
+    ang += dir * CFG.spin;
+    const s = 1 + CFG.breath * Math.sin(ang * Math.PI / 180);
+    ring.setAttribute('transform', `rotate(${ang.toFixed(2)} 50 50) scale(${s.toFixed(3)} ${s.toFixed(3)})`);
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// ===== Interactive Starfield (fixed background) =====
+(() => {
+  const cvs = document.getElementById('starfield');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, stars = [], mouse = {x: .5, y: .5}, t = 0;
+
+  function resize(){
+    W = cvs.width  = Math.floor(innerWidth  * DPR);
+    H = cvs.height = Math.floor(innerHeight * DPR);
+    cvs.style.width  = innerWidth + 'px';
+    cvs.style.height = innerHeight + 'px';
+    spawn();
+  }
+
+  function spawn(){
+    const count = Math.round((W * H) / (11000 * DPR)); 
+    stars = Array.from({length: count}, () => {
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: (Math.random() * 0.9 + 0.2) * DPR, 
+        a0: Math.random() * Math.PI * 2, 
+        tw: 0.35 + Math.random() * 0.9, 
+        d: 0.2 + Math.random() * 1.4,  
+        hue: 210 + Math.random() * 60  
+      };
+    });
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    mouse.x = e.clientX / innerWidth;
+    mouse.y = e.clientY / innerHeight;
+  }, {passive:true});
+
+  const meteors = [];
+  window.addEventListener('click', (e) => {
+    const x = e.clientX * DPR, y = e.clientY * DPR;
+    meteors.push({x, y, vx: (Math.random()*2+3)*DPR, vy: (-Math.random()*1-1.2)*DPR, life: 1});
+  });
+
+  function step(){
+    t += 0.016;
+    ctx.clearRect(0,0,W,H);
+
+    ctx.globalCompositeOperation = 'screen';
+    for (const s of stars){
+      const px = (mouse.x - .5) * s.d * 12 * DPR;
+      const py = (mouse.y - .5) * s.d * 12 * DPR;
+
+      // 闪烁：sin 波 + 基础 alpha
+      const tw = (Math.sin(t * (0.6 + s.tw) + s.a0) * .5 + .5) * 0.65 + 0.2;
+
+      ctx.beginPath();
+      ctx.arc(s.x + px, s.y + py, s.r, 0, Math.PI*2);
+      // 冷白到微蓝
+      ctx.fillStyle = `hsla(${s.hue}, 30%, 80%, ${tw})`;
+      ctx.fill();
+
+      // 极小概率加“光晕”
+      if (tw > 0.8 && s.r > 0.8) {
+        const g = ctx.createRadialGradient(s.x+px, s.y+py, 0, s.x+px, s.y+py, s.r*6);
+        g.addColorStop(0, `hsla(${s.hue}, 70%, 90%, ${tw*0.12})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x+px, s.y+py, s.r*6, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // 流星
+    for (let i = meteors.length - 1; i >= 0; i--){
+      const m = meteors[i];
+      m.x += m.vx; m.y += m.vy; m.life *= 0.97;
+      ctx.strokeStyle = `rgba(255,255,255,${0.8*m.life})`;
+      ctx.lineWidth = 1.2 * DPR;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - 22*DPR, m.y + 8*DPR);
+      ctx.stroke();
+      if (m.life < 0.05 || m.x > W || m.y < 0) meteors.splice(i,1);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(step);
+})();
+</script>
+<script>
+  (function(){
+    const rail     = document.getElementById('leftRail');
+    const card     = document.getElementById('railPreview');
+    const mediaBox = card?.querySelector('.rp-media');
+    const zoomBtn  = card?.querySelector('.zoom-icon');
+    const backdrop = document.getElementById('previewBackdrop'); 
+    if(!rail || !card || !mediaBox) return;
+  
+    let CARD_W = window.innerWidth * 0.7;   // 对应 width:70vw
+    let CARD_H = window.innerHeight * 0.7;  // 对应 height:70vh
+
+    window.addEventListener('resize', ()=>{
+     CARD_W = window.innerWidth * 0.7;
+     CARD_H = window.innerHeight * 0.7;
+    });
+
+    let hideTimer = 0;
+  
+    function buildIframe(src, opts={}){
+      const wrap = document.createElement('div');
+      wrap.className = 'rp-iframe-wrap';
+  
+      const ifr = document.createElement('iframe');
+      ifr.className = 'rp-iframe';
+      ifr.src = src;
+      ifr.setAttribute('tabindex','-1');
+      ifr.setAttribute('aria-hidden','true');
+      ifr.setAttribute('loading','lazy');
+      wrap.appendChild(ifr);
+  
+      const PAGE_W = +opts.pageW || 1280;
+      const PAGE_H = +opts.pageH || 800;
+  
+      const scaleCover = Math.max(CARD_W / PAGE_W, CARD_H / PAGE_H);
+      const baseScale  = opts.baseScale  || scaleCover * 0.98;
+      const hoverScale = opts.hoverScale || baseScale * 1.12;
+  
+      function centerOffset(scale){
+        const needX = Math.max(0, (PAGE_W - CARD_W / scale) / 2);
+        const needY = Math.max(0, (PAGE_H - CARD_H / scale) / 2);
+        return {x: needX, y: needY};
+      }
+      let focusX = (opts.focusX != null) ? +opts.focusX : centerOffset(baseScale).x;
+      let focusY = (opts.focusY != null) ? +opts.focusY : centerOffset(baseScale).y;
+  
+      function apply(scale){
+        if (opts.focusX == null || opts.focusY == null){
+          const c = centerOffset(scale);
+          if (opts.focusX == null) focusX = c.x;
+          if (opts.focusY == null) focusY = c.y;
+        }
+        ifr.style.transform = `translate(${-focusX}px, ${-focusY}px) scale(${scale})`;
+      }
+      apply(baseScale);
+  
+      // 预览显示/隐藏时，轻微放大/还原
+      const mo = new MutationObserver(()=>{
+        const show = card.classList.contains('show');
+        apply(show ? hoverScale : baseScale);
+      });
+      mo.observe(card, {attributes:true, attributeFilter:['class']});
+  
+      return wrap;
+    }
+  
+    function showPreview(el){
+      clearTimeout(hideTimer);
+  
+      const src = el.getAttribute('data-preview');
+      const typ = (el.getAttribute('data-type')||'').toLowerCase();
+      card.dataset.target = el.getAttribute('href') || src || '';
+  
+      mediaBox.innerHTML = '';
+      if (typ === 'page' || typ === 'iframe'){
+        const focusAttr = el.getAttribute('data-focus'); // "x,y" 可选
+        const opts = {};
+        if (focusAttr){
+          const [fx, fy] = focusAttr.split(',').map(n=>parseFloat(n)||0);
+          opts.focusX = fx; opts.focusY = fy;
+        }
+        mediaBox.appendChild(buildIframe(src, opts));
+      } else if (typ === 'video' || /\.mp4$|\.webm$/i.test(src||'')){
+        const v = document.createElement('video');
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+        mediaBox.appendChild(v);
+      } else if (src){
+        const img = document.createElement('img');
+        img.src = src; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+        mediaBox.appendChild(img);
+      }
+  
+      card.classList.add('show');
+      card.setAttribute('aria-hidden','false');
+      if (backdrop){ backdrop.classList.add('show'); backdrop.setAttribute('aria-hidden','false'); }
+    }
+  
+    function hidePreview(){
+      hideTimer = setTimeout(()=>{
+        card.classList.remove('show');
+        card.setAttribute('aria-hidden','true');
+        mediaBox.innerHTML = '';
+        if (backdrop){ backdrop.classList.remove('show'); backdrop.setAttribute('aria-hidden','true'); }
+      }, 80);
+    }
+  
+    // 事件
+    rail.querySelectorAll('.sq').forEach(sq=>{
+      sq.addEventListener('mouseenter', ()=>showPreview(sq));
+      sq.addEventListener('focus',     ()=>showPreview(sq));
+      sq.addEventListener('mouseleave', hidePreview);
+      sq.addEventListener('blur',      hidePreview);
+    });
+    card.addEventListener('mouseenter', ()=>clearTimeout(hideTimer));
+    card.addEventListener('mouseleave', hidePreview);
+    if (backdrop) backdrop.addEventListener('click', hidePreview);
+  
+    // ✅ zoom 图标：点击直接跳转到 dataset.target
+    if (zoomBtn){
+      zoomBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const url = card.dataset.target || '';
+        if (url) window.location.href = url;  // 新标签：window.open(url,'_blank')
+      });
+    }
+  })();
+  
+  (() => {
+  const rail = document.getElementById('leftRail') || document.querySelector('.rail');
+  if (!rail) return;
+
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+  rail.querySelectorAll('.sq').forEach(a => {
+    const href = (a.getAttribute('href') || a.dataset.preview || '').split('/').pop().toLowerCase();
+    const isHere = href === here;
+
+    a.classList.toggle('active', isHere);
+    if (isHere) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+})();
+  </script>
+ <script>
+  (() => {
+    const btn = document.getElementById('menuBtn');
+    const menu = document.getElementById('navMenu');
+    const overlay = document.getElementById('navOverlay');
+    if (!btn || !menu || !overlay) return;
+  
+    const body = document.body;
+    const firstLink = menu.querySelector('a');
+    let lastActive = null;
+  
+    function openNav(){
+      if (body.classList.contains('nav-open')) return;
+      lastActive = document.activeElement;
+      body.classList.add('nav-open');
+      btn.setAttribute('aria-expanded','true');
+      overlay.style.pointerEvents = 'auto';
+      // 把焦点移到菜单第一项
+      if (firstLink) firstLink.focus({preventScroll:true});
+    }
+    function closeNav(){
+      if (!body.classList.contains('nav-open')) return;
+      body.classList.remove('nav-open');
+      btn.setAttribute('aria-expanded','false');
+      overlay.style.pointerEvents = 'none';
+      // 把焦点还给触发按钮
+      if (lastActive) lastActive.focus({preventScroll:true});
+    }
+    function toggle(){ body.classList.contains('nav-open') ? closeNav() : openNav(); }
+  
+    btn.addEventListener('click', toggle);
+    overlay.addEventListener('click', closeNav);
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'Escape') closeNav();
+    });
+  })();
+  </script>
+  <script>
+    (() => {
+      const btn = document.getElementById('backTop');
+      if(!btn) return;
+    
+      // 显隐：滚动超过一屏高度再显示
+      const threshold = Math.min( window.innerHeight * 0.6, 480 );
+      let ticking = false;
+    
+      function onScroll(){
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY || document.documentElement.scrollTop || 0;
+          btn.classList.toggle('show', y > threshold);
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, {passive:true});
+      onScroll(); // 初始执行一次
+    
+      // 点击返回顶部（尊重“减少动态”设置）
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      btn.addEventListener('click', () => {
+        if (prefersReduced){
+          window.scrollTo(0, 0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    
+      // 键盘可访问
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+      });
+    })();
+    </script>
+<script>
+  /* ===== Mouse Drift Stars（克制版：非全屏、无爆炸） ===== */
+  (() => {
+    const el = document.getElementById('mouseStars');
+    if(!el) return;
+    const ctx = el.getContext('2d', { alpha: true });
+  
+    let W=0, H=0, DPR=Math.min(window.devicePixelRatio||1,2);
+    function resize(){
+      // 用元素自身尺寸（不是全窗口），只渲染该区域
+      const r = el.getBoundingClientRect();
+      W = Math.floor(r.width  * DPR);
+      H = Math.floor(r.height * DPR);
+      el.width  = W; el.height = H;
+      el.style.width  = r.width  + 'px';
+      el.style.height = r.height + 'px';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    new ResizeObserver(resize).observe(el);
+  
+    const N = 120;  
+    const pts = [];
+    function reset(i){
+      pts[i] = {
+        x: Math.random()*W/DPR,
+        y: Math.random()*H/DPR,
+        vx: (Math.random()-.5)*0.2,
+        vy: (Math.random()-.5)*0.2,
+        s:  Math.random()*0.9 + 0.35, // 半径
+        t:  Math.random()*Math.PI*2,  // 闪烁相位
+        a:  Math.random()*0.4 + 0.25  // 基础透明
+      };
+    }
+    for(let i=0;i<N;i++) reset(i);
+  
+    // 鼠标位置（相对本画布）
+    const mouse = {x:0, y:0, active:false};
+    function toLocal(e){
+      const r = el.getBoundingClientRect();
+      mouse.x = (e.clientX - r.left);
+      mouse.y = (e.clientY - r.top);
+    }
+    window.addEventListener('pointermove', e => { toLocal(e); mouse.active = true; }, {passive:true});
+    window.addEventListener('pointerleave', () => { mouse.active = false; }, {passive:true});
+  
+    function tick(){
+      requestAnimationFrame(tick);
+      // 清屏
+      ctx.clearRect(0,0,el.clientWidth,el.clientHeight);
+      ctx.globalCompositeOperation = 'lighter';
+  
+      for(let i=0;i<N;i++){
+        const p = pts[i];
+  
+        // —— 轻微引力（近处有感，远处忽略），不会拖着跑 —— //
+        if (mouse.active){
+          const dx = mouse.x - p.x, dy = mouse.y - p.y;
+          const d2 = dx*dx + dy*dy + 1;
+          if (d2 < 200*200){ // 只在半径 200px 内影响
+            const f = 1200 / d2; // 反比衰减
+            p.vx += dx * f * 0.002;   // 力度很小，偏折而已
+            p.vy += dy * f * 0.002;
+          }
+        }
+  
+        // 轻微阻尼 + 漂移
+        p.vx *= 0.985; p.vy *= 0.985;
+        p.x  += p.vx;  p.y  += p.vy;
+  
+        // 越界回卷（在本区域内循环，不跳出）
+        if (p.x < -4) p.x = el.clientWidth + 4;
+        if (p.x > el.clientWidth + 4) p.x = -4;
+        if (p.y < -4) p.y = el.clientHeight + 4;
+        if (p.y > el.clientHeight + 4) p.y = -4;
+  
+        // 闪烁：极轻微呼吸
+        p.t += 0.02;
+        const alpha = p.a * (0.8 + 0.2*Math.sin(p.t));
+  
+        // 绘制
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+        ctx.fill();
+  
+        // 少量柔光
+        if (p.s > 0.9){
+          const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,8);
+          g.addColorStop(0, 'rgba(255,255,255,0.07)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,8,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+    }
+    tick();
+  })();
+  </script>
+ <script>
+  /* 粘滞滚动（可开关）：让滚动更“艰难” */
+  (() => {
+    // 开关：想随时禁用就设为 false
+    const ENABLE_STICKY_SCROLL = true;
+  
+    if (!ENABLE_STICKY_SCROLL) return;
+  
+    // 触控板/鼠标滚轮都拦截，键盘不拦
+    const html = document.documentElement;
+    let targetY = window.scrollY;
+    let anim = null;
+  
+    // 黏滞程度：越小越“难滚”
+    const FOLLOW = 0.06;     // 追随速率（0.04~0.1 之间调）
+    const WHEEL_SCALE = 0.6; // 鼠标/触控位移衰减（0.4~0.8）
+  
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  
+    function start(){
+      if (anim) return;
+      const step = () => {
+        const y = window.scrollY;
+        const next = y + (targetY - y) * FOLLOW;
+        window.scrollTo(0, next);
+        if (Math.abs(targetY - next) > 0.2) {
+          anim = requestAnimationFrame(step);
+        } else {
+          anim = null;
+        }
+      };
+      anim = requestAnimationFrame(step);
+    }
+  
+    function onWheel(e){
+      // 允许在弹窗/可滚容器里自然滚动
+      const scroller = e.target.closest('[data-native-scroll], textarea, select');
+      if (scroller) return;
+  
+      e.preventDefault();
+      const max = html.scrollHeight - window.innerHeight;
+      targetY = clamp(targetY + e.deltaY * WHEEL_SCALE, 0, max);
+      start();
+    }
+  
+    // 触摸滑动（手机/触控板“拖拽”）
+    let touchY = null;
+    function onTouchStart(e){
+      if (e.touches.length !== 1) return;
+      touchY = e.touches[0].clientY;
+    }
+    function onTouchMove(e){
+      if (touchY == null) return;
+      const y = e.touches[0].clientY;
+      const dy = touchY - y;
+      if (Math.abs(dy) < 1) return;
+      e.preventDefault();
+      const max = html.scrollHeight - window.innerHeight;
+      targetY = clamp(targetY + dy * WHEEL_SCALE, 0, max);
+      touchY = y;
+      start();
+    }
+    function onTouchEnd(){ touchY = null; }
+  
+    // 键盘滚动不拦：可访问性 & 用户预期
+    // （PageUp/PageDown/Home/End/Space/Arrow 都走原生）
+  
+    // 绑定
+    window.addEventListener('wheel', onWheel, {passive:false});
+    window.addEventListener('touchstart', onTouchStart, {passive:false});
+    window.addEventListener('touchmove',  onTouchMove,  {passive:false});
+    window.addEventListener('touchend',   onTouchEnd,   {passive:false});
+  
+    // 初始对齐
+    targetY = window.scrollY;
+  })();
+
+  function applyRevealByScroll() {
+  const scrollPos = document.documentElement.scrollTop || document.body.scrollTop;
+  const hero = document.querySelector('.hero-center');
+  const orb = document.querySelector('.orb-copy');
+
+  // 你可以根据距离修改区间
+  if (scrollPos > 50) {
+    hero.classList.add('lift');
+    orb.classList.add('lift');
+  } else {
+    hero.classList.remove('lift');
+    orb.classList.remove('lift');
+  }
+
+  requestAnimationFrame(applyRevealByScroll);
+}
+
+requestAnimationFrame(applyRevealByScroll);
+  </script>
+<script>
+  (() => {
+    const host  = document.getElementById('rolesRoller');
+    if (!host) return;
+    const track = host.querySelector('.roller-track');
+  
+    const data = [
+      'VISUAL DESIGNER',
+      'DIGITAL ARTIST',
+      'CONTENT CREATOR',
+      'ILLUSTRATOR',
+      'PKM EXPERT',
+      'AI FOUNDER',
+      'DEVELOPER'
+    ];
+    if (!track.children.length){
+      data.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'r-item';
+        el.innerHTML = t;
+        track.appendChild(el);
+      });
+    }
+  
+    const items = [...track.querySelectorAll('.r-item')];
+  
+    const cfg = {
+      gapZ:    parseFloat(getComputedStyle(host).getPropertyValue('--gapZ')) || 280,
+      range:   4.0,
+      blurMax: 7,
+      scaleNear: 1.12,
+      scaleFar:  0.76,
+      fadeEdge: 0.16,
+      ease:   0.055
+    };
+  
+    // 初始就让中间那一项在中心（可按需要改索引）
+    const startIndex = Math.floor(items.length / 2);
+  
+    let target = 0, eased = 0;
+  
+    const clamp = (v,a,b)=> Math.max(a, Math.min(b, v));
+    const lerp  = (a,b,t)=> a + (b-a)*t;
+    const map   = (v,a1,b1,a2,b2)=> a2 + ((v-a1)*(b2-a2)/(b1-a1));
+  
+    // 仅在 sticky 段被“钉住”时推进 0→1
+    function measureProgress(){
+      const r  = host.getBoundingClientRect();
+      const vh = window.innerHeight;
+  
+      if (r.top > 0){ target = 0; return; }     // 还没进入：0
+      if (r.bottom < vh){ target = 1; return; } // 已离开：1
+  
+      const playable = r.height - vh;           // 200vh 段的有效滚动距离
+      const scrolled = -r.top;                  // 顶边上移距离
+      target = clamp(scrolled / playable, 0, 1);
+    }
+  
+    function render(){
+      eased = lerp(eased, target, cfg.ease);
+  
+      const scrollIndex = map(eased, 0, 1, startIndex, startIndex + items.length - 1);
+  
+      items.forEach((el, i) => {
+        const offset = i - scrollIndex;             // 与“当下对齐项”的相对层号
+        const z  = -offset * cfg.gapZ;              // 0 近，负值远
+        const nz = clamp(Math.abs(offset) / cfg.range, 0, 1);
+  
+        const alpha = 1 - Math.pow(nz, 1.18) - cfg.fadeEdge * nz;
+        const blur  = cfg.blurMax * Math.pow(nz, 1.1);
+        const s     = (1 - nz) * (cfg.scaleNear - cfg.scaleFar) + cfg.scaleFar;
+  
+        el.style.transform = `translate(-50%, -50%) translateZ(${z.toFixed(1)}px) scale(${s.toFixed(3)})`;
+        el.style.opacity   = clamp(alpha, 0, 1).toFixed(3);
+        el.style.filter    = `blur(${blur.toFixed(2)}px)`;
+      });
+  
+      requestAnimationFrame(render);
+    }
+  
+    measureProgress();
+    addEventListener('scroll', measureProgress, {passive:true});
+    addEventListener('resize',  measureProgress);
+    requestAnimationFrame(render);
+  })();
+  </script>
+   
+</body>
+</html>

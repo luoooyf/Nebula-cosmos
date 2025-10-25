@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nebula Cosmos – Homepage</title>
+<style>
+  html,body{
+    height:100%;
+    margin:0;
+    background: #000 100%;
+    color:#fff;
+    font-family:ui-sans-serif,-apple-system,"PingFang SC","Segoe UI",Roboto,Arial}
+
+#introCover {
+  position: fixed;
+  inset: 0;
+  background: #000 100%;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  animation: introFade 3.45s ease forwards;
+}
+
+#introRings{
+  width: 24vmin; 
+  height: 24vmin; 
+}
+
+#introRings .ring{
+  vector-effect: non-scaling-stroke; 
+  stroke: white; fill: none; stroke-width: 1px;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: ringBlast 2.4s ease forwards;
+}
+
+#introRings .ring.r2{ animation-delay: .22s; }
+#introRings .ring.r3{ animation-delay: .44s; }
+
+@keyframes ringBlast{
+  0%   { transform: scale(0);   opacity: 1; }
+  65%  { transform: scale(30);  opacity: 1; }
+  100% { transform: scale(80);  opacity: 0; }
+}
+
+@keyframes introFade {
+  0%   { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+#galaxy{
+  position: fixed; 
+  inset:0; 
+  z-index:0; 
+  pointer-events:none;
+  display:grid; place-items:center;
+  opacity:0;
+  transform: scale(0.60) rotate(0deg);
+  filter: brightness(1.05) contrast(1.05) saturate(1.05) blur(.2px);
+  animation: galaxyGrow 1.8s ease-out forwards,
+             galaxyPulse 8s ease-in-out infinite 3s;
+  animation-play-state: paused, paused;
+}
+
+body.galaxy-start #galaxy{
+  animation-play-state: running, running;
+}
+
+#galaxy::before{
+  content:"";
+  width: min(100vmin, 1200px);
+  height: min(100vmin, 1200px);
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 120% at 30% 30%, rgba(255,255,255,.18), rgba(255,255,255,0) 60%),
+    radial-gradient(closest-side, rgba(170,210,255,.10), rgba(40,40,60,.12) 70%, rgba(0,0,0,0) 80%);
+  mask: radial-gradient(closest-side, #000 68%, rgba(0,0,0,0) 75%);
+  box-shadow:
+    inset 0 0 60px rgba(0,0,0,.6),
+    0 0 160px rgba(120,160,255,.12),
+    0 0 300px rgba(160,200,255,.08);
+  position: relative;
+  overflow: hidden;
+}
+
+#galaxy::after{
+  content:""; 
+  position:absolute; 
+  inset:0; 
+  border-radius:50%;
+  background:
+    radial-gradient(92% 128% at 36% 50%, rgba(0,0,0,.24), rgba(0,0,0,0) 60%),
+    radial-gradient(80% 110% at 70% 52%, rgba(255,255,255,.08), rgba(255,255,255,0) 58%),
+    radial-gradient(1px 1px at 18% 26%, rgba(255,255,255,.7),  transparent 60%),
+    radial-gradient(1px 1px at 62% 38%, rgba(255,255,255,.6),  transparent 60%),
+    radial-gradient(1px 1px at 44% 72%, rgba(255,255,255,.65), transparent 60%);
+  mix-blend-mode: soft-light; 
+  filter: blur(.12px);
+  opacity: .58;  
+  animation: beltSpin 75s linear infinite 2s;
+  will-change: transform;
+}
+
+@keyframes beltSpin { to { transform: rotate(360deg); } }
+
+@keyframes galaxyGrow {
+  0%   { opacity:0; transform: scale(0.05) rotate(0deg); filter: blur(16px); }
+  65%  { opacity:.95; transform: scale(1.15) rotate(10deg); filter: blur(3px); }
+  100% { opacity:1;   transform: scale(1.10) rotate(16deg); filter: blur(0); }
+}
+
+@keyframes galaxyPulse {
+  0%,100% { filter: brightness(1) contrast(1.05); }
+  50%     { filter: brightness(1.15) contrast(1.1); }
+}
+
+.orbit circle#dashedRing,
+#dashedSideRings,
+#ringLights,
+#ringShadowMain,
+#fogOuter,
+#fog { display: inline !important; }
+
+#galaxyBursts{
+  position: fixed;
+  inset: 0;
+  z-index: 3;  
+  pointer-events: none;
+}
+
+.enter-btn{
+  --size: 45px; 
+  position: fixed;
+  left: 50%; 
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 0;               
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;  
+  box-shadow: 0 0 10px rgba(255,255,255,0.3); 
+  transition: width .35s ease, height .35s ease,
+              border-radius .35s ease, opacity .35s ease,
+              transform .2s ease, background .25s ease;
+  z-index: 20;
+}
+
+body.scene-ready 
+.enter-btn{ opacity: 1; }
+
+.enter-icon{
+  width: 100%; 
+  height: 100%; 
+  display:block;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.enter-text{
+  position:absolute; 
+  inset:0;
+  display:flex; 
+  align-items:center; 
+  justify-content:center;
+  font-size: 14px; 
+  letter-spacing: 0.02em; 
+  color:#fff;
+  opacity:0; 
+  transform: translateY(2px);
+  transition: opacity .25s ease, transform .25s ease;
+  white-space: nowrap; 
+  user-select: none;
+}
+
+.enter-btn:hover{
+  width: 300px;  
+  height: 45px; 
+  border-radius: 28px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid #fff; 
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+
+.enter-btn:hover .enter-icon{
+  opacity:0; transform: scale(.92);
+}
+
+.enter-btn:hover .enter-text{
+  opacity:1; transform: translateY(0);
+}
+
+.enter-btn:focus-visible{
+  outline:2px solid #fff; 
+  outline-offset:4px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .enter-btn, .enter-icon, .enter-text{ transition: none !important; }
+}
+
+#frostOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35); 
+  backdrop-filter: blur(12px); 
+  opacity: 0;
+  pointer-events: none; 
+  transition: opacity 0.4s ease;
+  z-index: 15;   
+}
+
+body.enter-hover #frostOverlay {
+  opacity: 1;
+}
+
+.orbit-wrap {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.orbit-wrap.show {
+  opacity: 1;
+}
+
+#particles{
+    position:fixed;
+    inset:0;
+    width:100%;height:100%;
+    z-index:5;
+    display:block;
+    pointer-events:none;
+  }
+
+  .orbit-wrap{
+    position:relative; width:100%; height:100vh; overflow:hidden;
+  }
+
+  .corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.corner::before,
+.corner::after {
+  content: '';
+  position: absolute;
+  background: rgb(255, 255, 255);
+}
+
+.corner::before { width: 100%; height: 1.5px; top: 0; left: 0; }
+.corner::after  { width: 1.5px; height: 100%; top: 0; left: 0; }
+
+.corner.tl { top: 20px; left: 20px; }
+.corner.tr { top: 20px; right: 20px; transform: rotateY(180deg); }
+.corner.bl { bottom: 20px; left: 20px; transform: rotateX(180deg); }
+.corner.br { bottom: 20px; right: 20px; transform: rotate(180deg); }
+
+.frame-corners::before,
+.frame-corners::after,
+.frame-corners span::before,
+.frame-corners span::after {
+  background: rgba(255,255,255,0.08);
+}
+
+.frame-border {
+  position: absolute;
+  background: rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.frame-border.top,
+.frame-border.bottom {
+  left: 40px; 
+  right: 40px;
+  height: 1px;
+}
+.frame-border.left,
+.frame-border.right {
+  top: 40px; 
+  bottom: 40px;
+  width: 1px;
+}
+.frame-border.top    { top: 10px; }
+.frame-border.bottom { bottom: 10px; }
+.frame-border.left   { left: 10px; }
+.frame-border.right  { right: 10px; }
+
+svg.orbit{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  .role-label {
+  font-size: 1.5px; 
+  letter-spacing: .03em;
+  fill: #fff;
+  cursor:pointer; 
+  opacity: 0;
+  transition: opacity .35s ease, filter .3s ease;
+  pointer-events: none;
+  filter: blur(.15px);
+}
+
+.role-label.visible{
+  opacity: 1;
+  filter: none;
+}
+
+.labels-all .role-label{
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
+}
+
+  #dotword{
+    position:absolute; 
+    inset:0; 
+    display:grid; 
+    place-items:center; 
+    pointer-events:none;
+    opacity:.35; 
+    mix-blend-mode:screen; 
+  }
+
+  #dotword .wrap{
+    --dot: 8px; 
+    --gap: 8px; 
+    --letter-gap: 24px;
+    --color: #ffffff80;
+    display:flex; align-items:flex-start;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,.35));
+  }
+
+  #dotword .letter{
+    position:relative; margin-right:var(--letter-gap);
+    width:  calc(var(--cols) * var(--dot) + (var(--cols) - 1) * var(--gap));
+    height: calc(var(--rows) * var(--dot) + (var(--rows) - 1) * var(--gap));
+  }
+
+  #dotword .dot{
+    position:absolute; 
+    width:var(--dot); 
+    height:var(--dot);
+    background:var(--color); 
+    border-radius:50%;
+    will-change:transform;
+    box-shadow:0 0 5px rgba(255,255,255,0.5);
+  }
+
+  @media (max-width:900px){
+    #dotword .wrap{ --dot: 8px; --gap: 4px; --letter-gap: 14px; }
+  }
+
+#introRings{ width:24vmin; height:24vmin; }
+#introRings .ring{
+  vector-effect: non-scaling-stroke;
+  stroke: white; fill: none; stroke-width: 1px;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: ringBlast 2.2s ease forwards;
+}
+
+#introRings .r1{ animation-delay: 0s; }
+#introRings .r2{ animation-delay: .15s; }
+#introRings .r3{ animation-delay: .32s; }
+#introRings .r4{ animation-delay: .55s; }
+#introRings .r5{ animation-delay: .85s; }
+#introRings .r6{ animation-delay: 1.25s; }
+
+@keyframes ringBlast{
+  0%   { transform: scale(0); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: scale(80); opacity: 0; }
+}
+
+#introRings{
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  overflow: visible;
+}
+#introRings .ring{
+  vector-effect: non-scaling-stroke;
+  stroke: white; 
+  fill: none; 
+  stroke-width: 1px;
+  opacity: 0;
+  animation: ringR 1.9s ease-out forwards;
+}
+#introRings .r1{ animation-delay: 0s; }
+#introRings .r2{ animation-delay: .12s; }
+#introRings .r3{ animation-delay: .28s; }
+#introRings .r4{ animation-delay: .50s; }
+
+@keyframes ringR {
+  0%   { r: 0;   opacity: 1; }
+  70%  { opacity: 1; }
+  100% { r: 120; opacity: 0; } 
+}
+
+#introCover { animation-duration: 2.4s !important; }
+
+#introRings{ position: fixed; inset: 0; width:100vw; height:100vh; pointer-events:none; overflow:visible; }
+#introRings .ring{
+  vector-effect: non-scaling-stroke;
+  stroke: white; fill: none; stroke-width: 1px;
+  opacity: 0;
+  animation: ringR 1.8s ease-out forwards;
+}
+#introRings .r1{ animation-delay: 0s; }
+#introRings .r2{ animation-delay: .15s; }
+#introRings .r3{ animation-delay: .35s; }
+
+@keyframes ringR {
+  0%   { r: 0;   opacity: 1; }
+  70%  { opacity: 1; }
+  100% { r: 120; opacity: 0; }
+}
+
+#introCover { animation-duration: 2.15s !important; }
+
+#introTrails{ position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; overflow:visible; }
+#trailGroup{ transform-origin:50% 50%; animation: groupAppear 1.2s ease-out forwards; }
+
+.trail{
+  fill:none;
+  stroke: rgba(255,255,255,0.9);
+  stroke-width: 0.9px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity:0;
+  animation: spinFade 1.6s cubic-bezier(.17,.67,.23,1) forwards;
+}
+
+@keyframes groupAppear{
+  0% { transform: scale(0.82); opacity:0; }
+  100%{ transform: scale(1);   opacity:1; }
+}
+
+@keyframes spinFade{
+  0%   { stroke-dashoffset: 0;   opacity: 1; }
+  100% { stroke-dashoffset: -60; opacity: 0; }
+}
+
+#introCover{ animation: introFade 1s ease forwards; }
+@keyframes introFade{ 0%{opacity:1} 90%{opacity:1} 100%{opacity:0; visibility:hidden} }
+
+.intro-text{
+  position: fixed;
+  left: 50%; top: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 14px;
+  letter-spacing: .12em;
+  color: #eaeaea;
+  opacity: .85;
+  z-index: 50;
+}
+
+.intro-subtitle {
+  position: fixed;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: rgba(255,255,255,.7);
+  text-align: center;
+  z-index: 51;
+}
+
+@keyframes subtitleIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.intro-subtitle { animation: subtitleIn .45s ease .15s both; }
+
+@media (max-width: 900px){
+  .intro-text, .intro-subtitle{ font-size: 13px; }
+}
+
+#introCover.fade-out{
+  animation: coverFade .6s ease forwards;
+}
+@keyframes coverFade{
+  to{ opacity: 0; visibility:hidden; }
+}
+
+#introFog{
+  position:absolute; inset:0;
+  background: radial-gradient(circle at center, rgba(255,255,255,.14) 0%, rgba(255,255,255,.10) 24%, rgba(0,0,0,0) 70%);
+  filter: blur(42px);
+  opacity:.8; transform: scale(0.9);
+  animation: fogFade 2.8s ease forwards;
+}
+@keyframes fogFade{
+  0%{ opacity:.8; transform: scale(0.9); }
+  100%{ opacity:0; transform: scale(1.6); }
+}
+
+.orbit-wrap{
+  transform: scale(0.85);
+  opacity: 0;
+  filter: blur(14px);
+  transition: transform 2.5s ease, opacity 2.5s ease, filter 2.5s ease;
+}
+.orbit-wrap.show{
+  transform: scale(1);
+  opacity: 1;
+  filter: blur(0);
+}
+
+.orbit, #dotword, .corner {
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+
+body.content-start .orbit,
+body.content-start #dotword,
+body.content-start .corner {
+  opacity: 1;
+}
+
+body.scene-ready .enter-btn { opacity: 0; } 
+body.btn-ready   .enter-btn { opacity: 1; }  
+
+#leftRail{
+  position: fixed;
+  left: 18px; top: 50%;
+  transform: translateY(-50%) translateX(-6px); 
+  z-index: 810;
+  display: grid;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity .45s ease .12s, transform .45s ease .12s;
+}
+
+body.content-start #leftRail{
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+#leftRail .sq{
+  width: 14px; 
+  height: 14px;
+  background: rgba(255,255,255,.16);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35);
+  display: block; position: relative;
+  transition: filter .2s ease, background .2s ease, border-color .2s ease;
+}
+
+#leftRail .sq:hover{
+  filter: brightness(1.2);
+}
+
+#leftRail .sq::after{
+  content: attr(data-label);
+  position: absolute; left: 22px; top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 4px 8px;
+  font-size: 12px; letter-spacing: .08em;
+  color: rgba(255,255,255,.88);
+  background: rgba(0,0,0,.35);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+#leftRail .sq:hover::after{
+  opacity: 1;
+  transform: translateY(-50%) translateX(2px);
+}
+
+#leftRail .sq.active{
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 10px rgba(255,255,255,.35);
+}
+
+.toggle-ui{
+  position: absolute; 
+  right: 50%; 
+  bottom: 18px;
+  z-index: 5;
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 18px;
+  background-color: rgba(255,255,255,0.08);
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  opacity: 0;
+  transform: translateX(50%) translateY(6px); 
+  pointer-events: none;
+  transition: opacity .45s ease .10s, transform .45s ease .10s;
+}
+
+body.content-start .toggle-ui{
+  opacity: 1;
+  transform: translateX(50%) translateY(0);
+  pointer-events: auto;
+}
+
+.btn{
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items:center;
+  cursor: pointer;
+}
+
+.icon.burger{
+  width: 18px;
+  height: 14px;
+  background: repeating-linear-gradient(
+     to bottom, #fff 0 2px, transparent 2px 6px
+  );
+  opacity:.9; 
+  transition: transform .25s ease, opacity .2s;
+}
+
+.icon.burger::before,
+.icon.burger::after{
+  content:""; 
+  position:absolute; 
+  left:0; 
+  right:0; 
+  top:50%;
+  height:2px; 
+  background:#fff; 
+  border-radius:2px; 
+  opacity:0;
+  transform-origin:50% 50%; 
+  transform: translateY(-1px) rotate(0deg);
+  transition: opacity .2s, transform .25s;
+}
+
+.btn:active .icon.burger{ transform: scale(.94); opacity:.75; }
+
+#navOverlay{ 
+  position: fixed; 
+  inset:0; 
+  z-index:900; 
+  background:rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(12px); 
+  backdrop-filter: blur(12px);
+  opacity:0; 
+  pointer-events:none; 
+  transition:opacity .28s ease;
+}
+
+#navMenu{ 
+  position: fixed; 
+  inset:0; 
+  display:grid; 
+  place-items:center;
+  z-index:1000; 
+  opacity:0; 
+  pointer-events:none; 
+  visibility:hidden;  
+  transform: translateY(8px) scale(.995);
+  transition: opacity .28s, transform .28s; 
+  isolation:isolate;
+}
+
+body:not(.nav-open) #navMenu .panel,
+body:not(.nav-open) #navMenu .panel *{
+  pointer-events:none !important;
+}
+body.nav-open #navMenu{
+  opacity:1; transform:none;
+  pointer-events:auto;
+  visibility:visible;
+}
+
+#navMenu, #navMenu * {
+  filter: none !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#navMenu .panel{
+  text-align: center; 
+  pointer-events: auto;
+}
+
+#navMenu .panel a{
+  display: block;
+  font-size: clamp(28px, 4.5vw, 48px);
+  letter-spacing: .02em;
+  color: #fff; 
+  text-decoration: none;
+  margin: .35em 0; 
+  opacity:.92;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#navMenu .panel a:hover{ opacity:1; transform: translateY(-1px); }
+
+body.nav-open #navOverlay{ opacity: 1; pointer-events: auto; }
+body.nav-open #navMenu{ opacity: 1; transform: none; pointer-events:none;}
+body.nav-open .toggle-ui{
+  opacity: 0;
+  filter: blur(2px);
+  pointer-events: none;
+  transition: opacity .2s ease, filter .2s ease;
+}
+
+body.nav-open #galaxy,
+body.nav-open .orbit-wrap,
+body.nav-open #dotword,
+body.nav-open #particles{
+  filter: blur(4px) brightness(.9);
+  transition: filter .25s ease;
+}
+
+body.nav-open .icon.burger{ background: transparent; }
+body.nav-open .icon.burger::before{ opacity:1; transform: translateY(-1px) rotate(45deg); }
+body.nav-open .icon.burger::after { opacity:1; transform: translateY(-1px) rotate(-45deg); }
+
+@media (pointer: coarse){
+  .btn{ width:56px;height:56px; }
+}
+
+#sceneRoot { 
+  position: relative; 
+  z-index: 1; 
+}
+
+body.nav-open #sceneRoot { 
+  filter: blur(4px) brightness(.9); 
+  transition: filter .25s; 
+}
+
+#uiLayer { 
+  position: fixed; 
+  inset: 0; 
+  z-index: 800; 
+  pointer-events: none; 
+}
+
+#uiLayer .toggle-ui,
+#uiLayer #enterButton { pointer-events: auto; }
+
+#centerShield{ 
+  position: absolute; 
+  inset: 0; 
+  z-index: 4; 
+  pointer-events: auto; 
+  }
+
+#centerShield[hidden] { display: none !important; }
+
+#cursorLens{
+  position: fixed; 
+  width: 240px; 
+  height: 240px;
+  margin-left: -120px; 
+  margin-top: -120px; 
+  border-radius: 50%;
+  pointer-events: none; 
+  z-index: 12;
+  backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  -webkit-backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  background: radial-gradient(closest-side, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
+  opacity: .0; 
+  transition: opacity .25s ease;
+}
+
+@media (pointer: fine){
+  body.content-start #cursorLens{ opacity: .9; } 
+}
+
+.sec{ min-height: 100svh; display:grid; place-items:center; padding: 8vmin 4vmin; }
+.sec-top{ position:relative; }
+.sec-about{ background: radial-gradient(120% 100% at 50% 30%, rgba(255,255,255,.06), rgba(0,0,0,0) 60%); }
+.sec-join{ background: radial-gradient(120% 100% at 50% 70%, rgba(255,255,255,.04), rgba(0,0,0,0) 60%); }
+
+#previewBackdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);  
+  backdrop-filter: blur(12px); 
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;      
+  transition: opacity .25s ease;
+  z-index: 800;    
+}
+
+#previewBackdrop.show{
+  opacity: 1;
+  pointer-events: auto;   
+}
+
+#railPreview{
+  position: fixed;
+  left:50%; top:50%;
+  transform: translate(-50%, -50%);
+  width: 70vw; 
+  height: 70vh; 
+  border-radius:14px; 
+  overflow:hidden; 
+  opacity:0; 
+  pointer-events:none;
+  background: radial-gradient(120% 120% at 10% 0%, rgba(255,255,255,.06), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.14); 
+  backdrop-filter: blur(8px);
+  transition: opacity .22s ease, transform .22s ease; 
+  z-index:820; 
+}
+
+#railPreview.show{
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.02); 
+  pointer-events: auto; 
+}
+
+#railPreview .rp-media{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe-wrap{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe{
+  position:absolute; top:0; left:0;
+  width:1280px; height:800px;
+  transform-origin: 0 0;
+  border:0;
+  filter:saturate(1.02) brightness(.96);
+  transition: transform .28s ease, filter .28s ease;
+}
+
+.zoom-icon{
+  position:absolute; 
+  right:12px;
+  bottom:12px;
+  display:inline-flex; 
+  align-items:center; 
+  justify-content:center;
+  width:28px; height:28px; 
+  border-radius: 999px;
+  color: rgba(255,255,255,.75);
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(6px);
+  opacity: 0;           
+  transform: scale(.96);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease, color .2s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3; 
+}
+
+#railPreview.show .zoom-icon{
+  opacity: 1;
+  transform: scale(1);
+}
+
+#leftRail .sq.active,
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 10px rgba(255,255,255,.35);
+}
+
+.zoom-icon:hover{ background: rgba(255,255,255,.12); color:#fff; }
+
+@media (max-width: 900px){
+  #railPreview{ display:none; }
+}
+</style>
+
+</head>
+<body>
+<div id="introCover">
+  <div id="introFog"></div>
+  
+  <div class="intro-text">
+    Loading... <span id="progressPct">0%</span>
+  </div>
+
+  <div class="intro-subtitle">
+    Nebula Cosmos is<br>
+    a Dream of Connection and Co-Creation
+  </div>
+</div>
+
+<div id="enterButton" class="enter-btn" aria-label="Enter Nebula Cosmos">
+  <svg class="enter-icon" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(255,255,255)" stroke-width="2"/>
+    <circle cx="60" cy="60" r="40" fill="rgba(255,255,255,.50)" stroke="none" stroke-width="20"/>
+  </svg>
+  <span class="enter-text">ENTER NEBULA COSMOS</span>
+  </div>
+
+<div id="sceneRoot">
+
+  <div id="frostOverlay"></div>
+
+  <svg id="introTrails" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+        <stop offset="0%"  stop-color="white"/>
+        <stop offset="70%" stop-color="white" />
+        <stop offset="100%" stop-color="black"/>
+      </radialGradient>
+      <mask id="vignetteMask">
+        <rect x="0" y="0" width="100" height="100" fill="url(#vignette)"/>
+      </mask>
+      <filter id="trailGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0.3" result="b"/>
+
+        <feMerge>
+          <feMergeNode in="b"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <g id="trailGroup" mask="url(#vignetteMask)" filter="url(#trailGlow)">
+      <circle class="trail t0" cx="50" cy="50" r="8" style="animation-delay:0.00s; stroke-dasharray:0.20 1.50"/>
+    <circle class="trail t1" cx="50" cy="50" r="14" style="animation-delay:0.04s; stroke-dasharray:0.21 1.57"/>
+    <circle class="trail t2" cx="50" cy="50" r="20" style="animation-delay:0.07s; stroke-dasharray:0.22 1.64"/>
+    <circle class="trail t3" cx="50" cy="50" r="26" style="animation-delay:0.10s; stroke-dasharray:0.24 1.71"/>
+    <circle class="trail t4" cx="50" cy="50" r="32" style="animation-delay:0.13s; stroke-dasharray:0.25 1.78"/>
+    <circle class="trail t5" cx="50" cy="50" r="38" style="animation-delay:0.16s; stroke-dasharray:0.26 1.86"/>
+    <circle class="trail t6" cx="50" cy="50" r="44" style="animation-delay:0.20s; stroke-dasharray:0.28 1.93"/>
+    <circle class="trail t7" cx="50" cy="50" r="50" style="animation-delay:0.24s; stroke-dasharray:0.29 2.00"/>
+    <circle class="trail t8" cx="50" cy="50" r="56" style="animation-delay:0.29s; stroke-dasharray:0.30 2.07"/>
+    <circle class="trail t9" cx="50" cy="50" r="62" style="animation-delay:0.34s; stroke-dasharray:0.32 2.14"/>
+    <circle class="trail t10" cx="50" cy="50" r="68" style="animation-delay:0.40s; stroke-dasharray:0.33 2.22"/>
+    <circle class="trail t11" cx="50" cy="50" r="74" style="animation-delay:0.46s; stroke-dasharray:0.34 2.29"/>
+    <circle class="trail t12" cx="50" cy="50" r="80" style="animation-delay:0.53s; stroke-dasharray:0.36 2.36"/>
+    <circle class="trail t13" cx="50" cy="50" r="86" style="animation-delay:0.60s; stroke-dasharray:0.37 2.43"/>
+    <circle class="trail t14" cx="50" cy="50" r="92" style="animation-delay:0.68s; stroke-dasharray:0.38 2.50"/>
+    <circle class="trail t15" cx="50" cy="50" r="98" style="animation-delay:0.77s; stroke-dasharray:0.40 2.58"/>
+    </g>
+  </svg>
+
+  <div id="galaxy"></div>
+
+  <canvas id="galaxyBursts"></canvas>
+
+  <div class="orbit-wrap">
+    <div class="frame-corners">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    
+      <span class="frame-border top"></span>
+      <span class="frame-border bottom"></span>
+      <span class="frame-border left"></span>
+      <span class="frame-border right"></span>
+    </div>
+
+  <svg class="orbit" viewBox="0 0 100 100" aria-label="roles map">
+    <defs>
+      <clipPath id="clipCircle"><circle cx="50" cy="50" r="44.5"/></clipPath>
+
+      <radialGradient id="fogGrad" cx="50%" cy="50%" r="65%">
+        <stop offset="0%"  stop-color="rgba(255,255,255,0.22)"/>
+        <stop offset="55%" stop-color="rgba(255,255,255,0.12)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+      </radialGradient>
+      <radialGradient id="ringHL" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"  stop-color="rgba(255,255,255,0.65)"/>
+        <stop offset="60%" stop-color="rgba(255,255,255,0.22)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+
+      <filter id="ringBlur" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="1.4"/>
+      </filter>
+
+      <mask id="maskRingMain">
+        <rect x="0" y="0" width="100" height="100" fill="black"/>
+        <circle cx="50" cy="50" r="45.0" fill="white"/>
+        <circle cx="50" cy="50" r="44.2" fill="black"/>
+      </mask>
+      <mask id="maskRingL">
+        <rect x="0" y="0" width="100" height="100" fill="black"/>
+        <circle cx="28" cy="50" r="38.8" fill="white"/>
+        <circle cx="28" cy="50" r="37.8" fill="black"/>
+      </mask>
+      <mask id="maskRingR">
+        <rect x="0" y="0" width="100" height="100" fill="black"/>
+        <circle cx="72" cy="50" r="38.8" fill="white"/>
+        <circle cx="72" cy="50" r="37.8" fill="black"/>
+      </mask>
+
+      <filter id="softLight" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="2.2"/>
+      </filter>
+
+      <filter id="softShadow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="3.0"/>
+      </filter>
+
+      <filter id="ringGlow2" x="-120%" y="-120%" width="340%" height="340%">
+        <feGaussianBlur stdDeviation="0.6" result="g"/>
+        <feMerge>
+          <feMergeNode in="g"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="ringShadow2" x="-120%" y="-120%" width="340%" height="340%">
+        <feGaussianBlur stdDeviation="1.4"/>
+      </filter>
+      <filter id="fogBlur" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="10"/>
+      </filter>
+    </defs>
+
+    <circle cx="50" cy="50" r="44.5" fill="none" stroke="rgba(255,255,255,.15)" stroke-width=".22"/>
+  
+    <g id="dashedSideRings" opacity=".65">
+      <circle cx="28" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.35)"
+              stroke-width=".05" stroke-dasharray="0.4 0.8"/>
+      <circle cx="72" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.35)"
+              stroke-width=".05" stroke-dasharray="0.4 0.8"/>
+    </g>
+
+    <g id="ringLights" style="mix-blend-mode:screen" opacity=".45">
+      <g mask="url(#maskRingMain)">
+        <circle id="ringSpotMain" cx="50" cy="50" r="5.2" fill="url(#ringHL)" filter="url(#ringBlur)"/>
+      </g>
+      <g id="ringShadows" style="mix-blend-mode:multiply" opacity=".35">
+        <g mask="url(#maskRingMain)">
+          <circle id="ringShadowMain" cx="50" cy="50" r="6.8" fill="rgba(0,0,0,.55)" filter="url(#softShadow)"/>
+        </g>
+      </g>
+
+      <g mask="url(#maskRingL)">
+        <circle id="ringSpotL" cx="28" cy="50" r="4.4" fill="url(#ringHL)" filter="url(#ringBlur)"/>
+      </g>
+      <g mask="url(#maskRingR)">
+        <circle id="ringSpotR" cx="72" cy="50" r="4.4" fill="url(#ringHL)" filter="url(#ringBlur)"/>
+      </g>
+    </g>
+
+    <filter id="ringGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <circle id="dashedRing"
+      cx="50" cy="50" r="48"
+      fill="none"
+      stroke="rgba(255,255,255,.5)"
+      stroke-width=".01"
+      stroke-dasharray="1.2 2.4"
+      vector-effect="non-scaling-stroke"
+      filter="url(#ringGlow)"/>
+
+    <g clip-path="url(#clipCircle)">
+    </g>
+
+    <g id="labels"></g>
+  </svg>
+
+  <div id="dotword"></div>
+
+  <ul id="data" style="display:none">
+    <li data-label="VISUAL DESIGNER" data-angle="340" data-r="36" data-owner="YIFEI LUO"></li>
+    <li data-label="CONTENT CREATOR"  data-angle="20"  data-r="44"></li>
+    <li data-label="ILLUSTRATOR"      data-angle="90"  data-r="44"></li>
+    <li data-label="AI FOUNDER"       data-angle="120" data-r="40"></li>
+    <li data-label="DIGITAL ARTIST"   data-angle="200" data-r="34"></li>
+    <li data-label="PKM EXPERT"       data-angle="210" data-r="44" data-owner="Echo"></li>
+    <li data-label="DEVELOPER"        data-angle="350" data-r="10"></li>
+  </ul>
+
+  <canvas id="particles"></canvas>
+  </div>
+
+</div>
+
+<div id="uiLayer">
+  <div id="leftRail" class="rail">
+    <a href="./index.html"     class="sq" data-label="Home"
+       data-title="Home"
+       data-preview="./index.html" data-type="page"></a>
+  
+    <a href="./cosmosv4.html"  class="sq" data-label="Cosmos"
+       data-title="Cosmos"
+       data-preview="./cosmosv4.html" data-type="page"></a>
+  
+    <a href="./about.html"     class="sq" data-label="About"
+       data-title="About"
+       data-preview="./about.html" data-type="page"></a>
+  
+    <a href="./join.html"      class="sq" data-label="Join"
+       data-title="Join"
+       data-preview="./join.html" data-type="page"></a>
+  </div>
+  
+  <div id="previewBackdrop" aria-hidden="true"></div>
+
+  <div id="railPreview" aria-hidden="true">
+    <div class="rp-media"></div>
+    <button class="zoom-icon" title="Open page" aria-label="Open page">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M8 3.5H4.5V8M16 3.5H19.5V8M8 20.5H4.5V16M16 20.5H19.5V16"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <div aria-label="quick actions" class="toggle-ui" role="group">
+    <button aria-label="menu" class="btn left" id="menuBtn" type="button">
+     <span class="icon burger"></span>
+    </button>
+   </div>
+
+    <div id="centerShield" hidden></div>
+</div>
+
+<div id="cursorLens" aria-hidden="true"></div>
+
+<div id="navOverlay" aria-hidden="true"></div>
+<nav id="navMenu" aria-label="Main">
+  <div class="panel">
+    <a href="./index.html">Home</a>
+    <a href="./cosmosv4.html">Cosmos</a>
+    <a href="./about.html">About</a>
+    <a href="./join.html">Join</a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  const cover = document.getElementById('introCover');
+  const pctEl = document.getElementById('progressPct');
+
+  let val = 0;
+  let loaded = false;
+  const MAX_BEFORE_LOAD = 95; 
+
+  const slow = setInterval(()=>{
+    if (loaded) return;  
+    if (val < MAX_BEFORE_LOAD) {
+      val++;
+      pctEl.textContent = val + '%';
+    }
+  }, 30);
+
+  window.addEventListener('load', ()=>{
+    loaded = true;
+    clearInterval(slow);
+
+    const fast = setInterval(()=>{
+      val = Math.min(val + 2, 100);
+      pctEl.textContent = val + '%';
+      if (val >= 100) {
+        clearInterval(fast);
+        cover.classList.add('fade-out');
+        cover.addEventListener('animationend', ()=>{
+        document.body.classList.add('galaxy-start');
+
+        const galaxy = document.getElementById('galaxy');
+        const onGrowEnd = (e)=>{
+          if (e.animationName !== 'galaxyGrow') return; 
+          galaxy.removeEventListener('animationend', onGrowEnd);
+
+        document.body.classList.add('content-start'); 
+
+       setTimeout(()=> {
+         document.body.classList.add('btn-ready');
+       }, 1400);
+      };
+  galaxy.addEventListener('animationend', onGrowEnd, { once:false });
+
+  coverGone = true; 
+  tryReady();
+}, {once:true});
+      }
+    }, 16); 
+  });
+})();
+
+window.addEventListener('load', ()=>{
+  const wrap  = document.querySelector('.orbit-wrap');
+  const cover = document.getElementById('introCover');
+
+  setTimeout(()=> wrap.classList.add('show'), 300); 
+
+  let coverGone = false, sceneShown = false;
+  const tryReady = ()=>{
+  if(coverGone && sceneShown){
+    const galaxy = document.getElementById('galaxy');
+    const onGrowEnd = (e)=>{
+      if (e.animationName !== 'galaxyGrow') return;
+      galaxy.removeEventListener('animationend', onGrowEnd);
+
+      document.body.classList.add('content-start');
+
+      setTimeout(()=> {
+        document.body.classList.add('btn-ready');
+      }, 1400);
+    };
+    galaxy.addEventListener('animationend', onGrowEnd);
+
+    document.body.classList.add('scene-ready');
+  }
+};
+
+  wrap.addEventListener('transitionend', (e)=>{
+    if(e.propertyName === 'opacity' || e.propertyName === 'transform'){
+      sceneShown = true; tryReady();
+    }
+  });
+
+  cover.addEventListener('animationend', ()=>{
+    coverGone = true; tryReady();
+  }, {once:true});
+});
+
+(() => {
+  const svg = document.querySelector('.orbit');
+  const g   = document.getElementById('labels');
+  const fog = document.getElementById('fog');
+  const fogOuter = document.getElementById('fogOuter');
+  const items = Array.from(document.querySelectorAll('#data li'));
+
+  const CX=50, CY=50, R=44.5;
+  const CFG = {
+    speed: 0.035, driftA: 0.55, driftR: 0.35,
+    minR: 4, maxR: R-2.5, labelOffset: 2.6,
+    attract: 22, falloff: 1.15,
+    fogFollow: 0.08, fogAmp: 5, fogOuterMul: 1.6
+  };
+  const rnd = s => (Math.sin(s*127.1)*43758.5453)%1;
+
+  const nodes = items.map((li,i)=>{
+    const a0 = (parseFloat(li.dataset.angle||0)-90)*Math.PI/180;
+    const r0 = Math.max(0,Math.min(45, parseFloat(li.dataset.r||0)))/45*R;
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('r', 0.45); dot.setAttribute('fill', '#fff'); g.appendChild(dot);
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('class','role-label'); text.setAttribute('dominant-baseline','middle');
+    text.textContent = li.dataset.label||''; g.appendChild(text);
+    return {
+      ang:a0, r:r0,
+      pA:rnd((i+1)*2.3)*Math.PI*2, pR:rnd((i+1)*3.7)*Math.PI*2,
+      fA:0.8 + rnd((i+1)*5.1)*0.9, fR:0.6 + rnd((i+1)*7.9)*1.0,
+      dot, text
+    };
+  });
+
+  nodes.forEach((n)=>{
+    const show = ()=> n.text.classList.add('visible');
+    const hide = ()=> { if (!document.body.classList.contains('labels-all')) n.text.classList.remove('visible'); };
+    n.dot.addEventListener('pointerenter', show);
+    n.dot.addEventListener('pointerleave', hide);
+    n.text.addEventListener('pointerenter', show);
+    n.text.addEventListener('pointerleave', hide);
+  });
+
+  document.addEventListener('pointerdown', e=>{
+  const isDotOrText = e.target.tagName === 'circle' || e.target.classList.contains('role-label');
+  if (isDotOrText) return; 
+
+  const allVisible = document.body.classList.toggle('labels-all');
+  if (!allVisible){
+    nodes.forEach(n=> n.text.classList.remove('visible'));
+  }
+});
+
+  const fogPos = { x:0, y:0, tx:0, ty:0 };
+  let prev = performance.now();
+  function tick(now){
+    const dt = Math.min(0.05, (now-prev)/1000) * CFG.speed; prev = now;
+
+    nodes.forEach(n=>{
+      n.pA += n.fA*dt; n.pR += n.fR*dt;
+      n.ang += Math.sin(n.pA) * CFG.driftA * dt;
+      n.r   += Math.cos(n.pR) * CFG.driftR * dt;
+
+      const x = CX + n.r*Math.cos(n.ang);
+      const y = CY + n.r*Math.sin(n.ang);
+      n.dot.setAttribute('cx', x.toFixed(3));
+      n.dot.setAttribute('cy', y.toFixed(3));
+      const tx = CX + (n.r+CFG.labelOffset)*Math.cos(n.ang);
+      const ty = CY + (n.r+CFG.labelOffset)*Math.sin(n.ang);
+      n.text.setAttribute('x', tx.toFixed(3));
+      n.text.setAttribute('y', ty.toFixed(3));
+      n.text.setAttribute('text-anchor', Math.cos(n.ang)<0 ? 'end' : 'start');
+    });
+
+    if(fog && fogOuter){
+      fogPos.x += (fogPos.tx - fogPos.x) * CFG.fogFollow;
+      fogPos.y += (fogPos.ty - fogPos.y) * CFG.fogFollow;
+      fog.setAttribute('transform', `translate(${fogPos.x.toFixed(2)},${fogPos.y.toFixed(2)})`);
+      fogOuter.setAttribute('transform', `translate(${(fogPos.x*CFG.fogOuterMul).toFixed(2)},${(fogPos.y*CFG.fogOuterMul).toFixed(2)})`);
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+
+(() => {
+  const svg = document.querySelector('.orbit');
+  const spotL = document.getElementById('ringSpotL');
+  const spotR = document.getElementById('ringSpotR');
+  if(!spotL || !spotR) return;
+  const rings = [
+    { cx:28, cy:50, r:38, el: spotL },
+    { cx:72, cy:50, r:38, el: spotR },
+    { cx:50, cy:50, r:44.5, el: document.getElementById('ringSpotMain'), shadow: document.getElementById('ringShadowMain') }
+  ];
+
+  function toSvgXY(e){
+    const r = svg.getBoundingClientRect();
+    return { x:(e.clientX-r.left)/r.width*100, y:(e.clientY-r.top)/r.height*100 };
+  }
+
+  let pos = {x:50, y:50, active:false};
+  const surface = document.querySelector('.orbit-wrap');
+  surface.addEventListener('pointermove', e=>{ Object.assign(pos, toSvgXY(e), {active:true}); }, {passive:true});
+  surface.addEventListener('pointerleave', ()=> pos.active=false);
+
+  function updateRingSpots(){
+    for(const k of rings){
+      const ang = Math.atan2(pos.y - k.cy, pos.x - k.cx);
+      const x = k.cx + k.r * Math.cos(ang);
+      const y = k.cy + k.r * Math.sin(ang);
+      k.el.setAttribute('cx', x.toFixed(2));
+      k.el.setAttribute('cy', y.toFixed(2));
+      if (k.shadow){
+        const sx = k.cx + k.r * Math.cos(ang + Math.PI);
+        const sy = k.cy + k.r * Math.sin(ang + Math.PI);
+        k.shadow.setAttribute('cx', sx.toFixed(2));
+        k.shadow.setAttribute('cy', sy.toFixed(2));
+      }
+
+      // slight breathing & intensity by distance
+      const dist = Math.hypot(pos.x - k.cx, pos.y - k.cy);
+      const t = Math.max(0, Math.min(1, 1 - Math.abs(dist - k.r) / (k.r*0.8) ));
+      k.el.setAttribute('r', (5.0 + 2.5*t).toFixed(2));
+      k.el.style.opacity = (0.65 + 0.35*t).toFixed(2);
+    }
+    requestAnimationFrame(updateRingSpots);
+  }
+  requestAnimationFrame(updateRingSpots);
+})();
+
+
+(() => {
+  const FONT_5x7 = {
+    'A':["01110","10001","10001","11111","10001","10001","10001"],
+    'B':["11110","10001","10001","11110","10001","10001","11110"],
+    'C':["01110","10001","10000","10000","10000","10001","01110"],
+    'E':["11111","10000","10000","11110","10000","10000","11111"],
+    'L':["10000","10000","10000","10000","10000","10000","11111"],
+    'M':["10001","11011","10101","10001","10001","10001","10001"],
+    'N':["10001","11001","10101","10011","10001","10001","10001"],
+    'O':["01110","10001","10001","10001","10001","10001","01110"],
+    'S':["01111","10000","10000","01110","00001","00001","11110"],
+    'U':["10001","10001","10001","10001","10001","10001","01110"],
+    ' ':["00000","00000","00000","00000","00000","00000","00000"]
+  };
+  const TEXT = "NEBULA COSMOS"; // 需要可改
+
+  const host = document.getElementById('dotword');
+  const wrap = document.createElement('div');
+  wrap.className = 'wrap';
+  host.innerHTML = ''; host.appendChild(wrap);
+
+  // 渲染点阵
+  for(const ch of TEXT.toUpperCase()){
+    const bmp = FONT_5x7[ch] || FONT_5x7[' '];
+    const rows = bmp.length, cols = bmp[0].length;
+    const L = document.createElement('div');
+    L.className = 'letter';
+    L.style.setProperty('--rows', rows);
+    L.style.setProperty('--cols', cols);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        if(bmp[r][c]==='1'){
+          const d = document.createElement('span');
+          d.className = 'dot';
+          d.style.left = `calc(${c} * (var(--dot) + var(--gap)))`;
+          d.style.top  = `calc(${r} * (var(--dot) + var(--gap)))`;
+          L.appendChild(d);
+        }
+      }
+    }
+    wrap.appendChild(L);
+  }
+
+  let dots = [];
+  function collectDots(){
+    dots = [];
+    const hostRect = host.getBoundingClientRect();
+    host.querySelectorAll('.dot').forEach(el=>{
+      const r = el.getBoundingClientRect();
+      const x0 = r.left - hostRect.left + r.width/2;
+      const y0 = r.top  - hostRect.top  + r.height/2;
+      dots.push({ el, x0, y0, ox:0, oy:0 });
+    });
+  }
+  collectDots();
+  new ResizeObserver(collectDots).observe(host);
+  window.addEventListener('resize', collectDots);
+  const wrapEl = document.querySelector('.orbit-wrap');
+  if (wrapEl) {
+    wrapEl.addEventListener('transitionend', (e)=>{
+      if (e.propertyName === 'transform') {
+        collectDots();
+      }
+    });
+  }
+  setTimeout(collectDots, 2600);
+
+
+  const surface = document.querySelector('.orbit-wrap');
+  const state = { mx:0, my:0, active:false };
+  surface.addEventListener('pointermove', e=>{
+    const rect = host.getBoundingClientRect();
+    state.mx = e.clientX - rect.left;
+    state.my = e.clientY - rect.top;
+    state.active = true;
+  }, {passive:true});
+  surface.addEventListener('pointerleave', ()=> state.active=false);
+
+  const P = { radius:180, strength:32, falloff:1.25, maxOffset:20, ease:0.22, jitter:0.5 };
+
+  function loop(now){
+    for(const d of dots){
+      const dx = state.mx - d.x0;
+      const dy = state.my - d.y0;
+      const dist = Math.hypot(dx, dy);
+
+      let tx=0, ty=0;
+      if(state.active && dist < P.radius){
+        const k = Math.pow(1 - dist/P.radius, P.falloff);
+        const mag = Math.min(P.maxOffset, P.strength * k);
+        const inv = 1/(dist||1);
+        tx = -dx * inv * mag;
+        ty = -dy * inv * mag;
+      }
+
+      const n = (Math.sin((d.x0+d.y0)*0.03 + now*0.002)*0.5 + 0.5) * P.jitter;
+
+      d.ox += (tx + n - d.ox) * P.ease;
+      d.oy += (ty - n - d.oy) * P.ease;
+
+      d.el.style.transform = `translate3d(${d.ox.toFixed(2)}px, ${d.oy.toFixed(2)}px, 0)`;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* 粒子背景 */
+(() => {
+  const canvas=document.getElementById("particles");
+  const ctx=canvas.getContext("2d");
+  let w,h;
+  function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+  resize(); window.addEventListener("resize",resize);
+
+  const COUNT=400;
+  const particles=Array.from({length:COUNT},()=>({
+    x:Math.random()*w,y:Math.random()*h,
+    vx:(Math.random()-0.5)*0.6,vy:(Math.random()-0.5)*0.6,
+    r: Math.random()*1 + 0.3
+  }));
+  const mouse={x:0,y:0,active:false};
+  window.addEventListener("mousemove",e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true;});
+  window.addEventListener("mouseleave",()=>mouse.active=false);
+
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle="rgba(255,255,255,0.6)";
+    for(const p of particles){
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>w) p.vx*=-1;
+      if(p.y<0||p.y>h) p.vy*=-1;
+      if(mouse.active){
+        const dx=p.x-mouse.x,dy=p.y-mouse.y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){const f=(120-dist)/120*2; p.vx+=dx/dist*f*0.1; p.vy+=dy/dist*f*0.1;}
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+/* 虚线圈旋转控制 */
+(() => {
+  const dashedRing = document.getElementById("dashedRing");
+  let ringAngle = 0;
+  const ringSpeed = 0.08; 
+
+  let mouseX = window.innerWidth / 2; 
+  window.addEventListener("mousemove", e => {
+    mouseX = e.clientX;
+  });
+
+  function tick(){
+    const dir = (mouseX < window.innerWidth/2) ? -1 : 1;
+    ringAngle += dir * ringSpeed;
+    const scale = 1 + 0.05 * Math.sin(ringAngle * Math.PI / 180); // 在1 ± 5%之间呼吸
+    const t = `translate(50 50) rotate(${ringAngle}) scale(${scale} ${scale}) translate(-50 -50)`;
+    dashedRing.setAttribute("transform", t);
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+const enter = document.getElementById('enterButton');
+enter?.addEventListener('click', (e) => {
+  e.stopPropagation();  
+  window.location.assign('./cosmosv4.html');
+});
+
+enter?.setAttribute('role','button');
+enter?.setAttribute('tabindex','0');
+enter?.addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter.click(); }
+});
+
+(() => {
+  const btn = document.getElementById('menuBtn');
+  const overlay = document.getElementById('navOverlay');
+  const nav = document.getElementById('navMenu');
+
+  function openNav(){
+    document.body.classList.add('nav-open');
+    nav?.removeAttribute('inert');
+    nav?.setAttribute('aria-hidden','false');
+  }
+  function closeNav(){
+    document.body.classList.remove('nav-open');
+    nav?.setAttribute('inert','');
+    nav?.setAttribute('aria-hidden','true');
+  }
+  function toggleNav(){
+    document.body.classList.contains('nav-open') ? closeNav() : openNav();
+  }
+
+  btn?.addEventListener('click', toggleNav);
+  overlay?.addEventListener('click', closeNav);  
+  window.addEventListener('keydown', e => { if(e.key==='Escape') closeNav(); });
+})();
+
+const enterBtn = document.getElementById('enterButton');
+enterBtn?.addEventListener('mouseenter', () => {
+  document.body.classList.add('enter-hover');
+});
+enterBtn?.addEventListener('mouseleave', () => {
+  document.body.classList.remove('enter-hover');
+});
+
+enterBtn?.addEventListener('touchstart', () => {
+  document.body.classList.add('enter-hover');
+  setTimeout(()=>document.body.classList.remove('enter-hover'), 600);
+}, {passive:true});
+
+(() => {
+  const lens = document.getElementById('cursorLens');
+  if(!lens) return;
+  let lx = innerWidth/2, ly = innerHeight/2, tx = lx, ty = ly;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+
+  window.addEventListener('pointermove', e=>{ tx=e.clientX; ty=e.clientY; }, {passive:true});
+  window.addEventListener('pointerleave', ()=>{ lens.style.opacity = '0'; });
+  window.addEventListener('pointerenter', ()=>{ if(document.body.classList.contains('content-start')) lens.style.opacity = '.9'; });
+
+  function loop(){
+    lx = lerp(lx, tx, 0.18);
+    ly = lerp(ly, ty, 0.18);
+    lens.style.transform = `translate(${lx}px, ${ly}px)`;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+(() => {
+  const canvas = document.getElementById('particles');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const meteors = [];
+
+  function spawnMeteor() {
+    const side = Math.random() < 0.5 ? 'left' : 'right';
+    const y = Math.random() * canvas.height * 0.8 + canvas.height * 0.1;
+    const speed = 1.2 + Math.random() * 1.4;
+    const angle = (Math.PI / 4) * (side === 'left' ? 1 : -1); // ±45°
+    meteors.push({
+      x: side === 'left' ? -80 : canvas.width + 80,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0,
+      max: 55 + Math.floor(Math.random() * 20), // 更短寿命
+    });
+  }
+
+  (function loop() {
+    if (Math.random() < 0.005) spawnMeteor();
+    const { width: w, height: h } = canvas;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.life++;
+      const len = 25; 
+      const grad = ctx.createLinearGradient(
+        m.x,
+        m.y,
+        m.x - m.vx * len,
+        m.y - m.vy * len
+      );
+      grad.addColorStop(0, 'rgba(255,255,255,.8)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - m.vx * len, m.y - m.vy * len);
+      ctx.stroke();
+      if (m.life > m.max || m.x < -120 || m.x > w + 120 || m.y < -120 || m.y > h + 120)
+        meteors.splice(i, 1);
+    }
+    ctx.restore();
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+<script>
+  /* Galaxy outward bursts (dim version) */
+  (() => {
+    const cvs = document.getElementById('galaxyBursts');
+    if(!cvs) return;
+    const ctx = cvs.getContext('2d');
+    let W = 0, H = 0, R = 0;
+  
+    function resize(){
+      W = cvs.width  = window.innerWidth;
+      H = cvs.height = window.innerHeight;
+      const vmin = Math.min(W, H);
+      R = vmin * 0.36;           // 银河视觉半径估计，可 0.34~0.40 微调
+    }
+    resize();
+    window.addEventListener('resize', resize);
+  
+    const bursts = [];
+    const SPEED_MIN = 0.9, SPEED_MAX = 2.0;
+    const LIFE_MIN  = 26,  LIFE_MAX  = 50;
+    const CORE_RATIO = 0.35;     // 起点距离中心的随机范围（半径比例）
+  
+    function spawnOne(){
+      const cx = W * 0.5, cy = H * 0.5;
+      const a  = Math.random() * Math.PI * 2;
+      const r0 = Math.random() * (R * CORE_RATIO);
+      const x0 = cx + Math.cos(a) * r0;
+      const y0 = cy + Math.sin(a) * r0;
+  
+      const dir = Math.atan2(y0 - cy, x0 - cx); // 朝外
+      const spd = SPEED_MIN + Math.random()*(SPEED_MAX - SPEED_MIN);
+  
+      bursts.push({
+        x: x0, y: y0,
+        vx: Math.cos(dir) * spd * (1.0 + Math.random()*0.2),
+        vy: Math.sin(dir) * spd * (1.0 + Math.random()*0.2),
+        life: 0,
+        maxLife: LIFE_MIN + Math.floor(Math.random()*(LIFE_MAX - LIFE_MIN)),
+        size: 0.9 + Math.random()*1.2,
+        glow: 0.25 + Math.random()*0.25  // **更暗**（0.25~0.5）
+      });
+    }
+  
+    function drawParticle(p){
+      // **更短、更淡**的尾巴
+      const len = 10 + p.size * 6;
+      const tx = p.x - p.vx * len;
+      const ty = p.y - p.vy * len;
+  
+      // 白→透明（也可改为冷白：将 255,255,255 换成 190,210,255）
+      const g = ctx.createLinearGradient(p.x, p.y, tx, ty);
+      g.addColorStop(0.00, `rgba(255,255,255,${0.45*p.glow})`);
+      g.addColorStop(0.35, `rgba(255,255,255,${0.20*p.glow})`);
+      g.addColorStop(1.00, `rgba(255,255,255,0)`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = Math.max(0.7, p.size);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tx, ty); ctx.stroke();
+  
+      // **降低**头部晕光
+      const r = 1.1 + p.size*0.7;
+      const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r*2.0);
+      rg.addColorStop(0, `rgba(255,255,255,${0.35*p.glow})`);
+      rg.addColorStop(1, `rgba(255,255,255,0)`);
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r*2.0, 0, Math.PI*2); ctx.fill();
+    }
+  
+    function maybeEmit(){
+      // 仅在入场结束后才开始发射（与现有 content-start 状态同步）
+      const active = document.body.classList.contains('content-start');
+      if (!active) return;
+  
+      // 轻微“呼吸”节奏：与 galaxyPulse 节奏相近但更弱
+      const t = performance.now() * 0.001;
+      const EMIT_BASE = 0.010;                   // 基准更低（更淡）
+      const rate = EMIT_BASE * (1 + 0.18 * Math.sin(t * 0.5));
+      if (Math.random() < rate) {
+        const count = (Math.random() < 0.15) ? 2 : 1; // 偶尔双发
+        for(let i=0;i<count;i++) spawnOne();
+      }
+    }
+  
+    (function loop(){
+      ctx.clearRect(0,0,W,H);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+  
+      maybeEmit();
+  
+      for (let i=bursts.length-1; i>=0; i--){
+        const p = bursts[i];
+        p.x += p.vx; p.y += p.vy;
+        p.life++;
+        // 轻微加速，保持喷射感但不过分
+        p.vx *= 1.006; p.vy *= 1.006;
+  
+        drawParticle(p);
+  
+        if (p.life > p.maxLife ||
+            p.x < -100 || p.x > W+100 ||
+            p.y < -100 || p.y > H+100) {
+          bursts.splice(i,1);
+        }
+      }
+      ctx.restore();
+      requestAnimationFrame(loop);
+    })();
+  })();
+  </script>
+  <script>
+    (() => {
+      const rail = document.getElementById('leftRail');
+      if (!rail) return;
+      const links = rail.querySelectorAll('.sq');
+      const path  = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    
+      links.forEach(a => {
+        const href = (a.getAttribute('href') || '').split('/').pop().toLowerCase();
+        if (href === path) a.classList.add('active');
+      });
+    })();
+    </script>
+<script>
+  (async function includeSections(){
+    const slots = Array.from(document.querySelectorAll('section[data-include]'));
+  
+    // 修正片段内相对地址
+    function absolutizeAttr(el, attr, base){
+      const v = el.getAttribute(attr);
+      if (!v || /^(https?:|data:|mailto:|#)/i.test(v)) return;
+      el.setAttribute(attr, new URL(v, base).href);
+    }
+    function fixRelativeUrls(scope, base){
+      scope.querySelectorAll('img[src],video[src],audio[src],source[src],script[src],link[href],a[href]')
+        .forEach(n=>{
+          if (n.hasAttribute('src'))  absolutizeAttr(n,'src', base);
+          if (n.hasAttribute('href')) absolutizeAttr(n,'href',base);
+        });
+    }
+  
+    // 让片段内脚本真正执行
+    function reviveScripts(scope, base){
+      scope.querySelectorAll('script').forEach(old=>{
+        const s = document.createElement('script');
+        for (const {name,value} of Array.from(old.attributes)){
+          if (name === 'src') s.src = new URL(value, base).href;
+          else s.setAttribute(name, value);
+        }
+        if (!old.src) s.textContent = old.textContent;
+        old.replaceWith(s);
+      });
+    }
+  
+    await Promise.all(slots.map(async slot=>{
+      const spec = slot.getAttribute('data-include');
+      const i = spec.indexOf('#');
+      const url = i >= 0 ? spec.slice(0,i) : spec;
+      const sel = i >= 0 ? spec.slice(i+1) : null;
+  
+      try{
+        const res = await fetch(url, {credentials:'same-origin'});
+        if (!res.ok) throw new Error(res.status+' '+res.statusText);
+        const html = await res.text();
+  
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        let root = sel ? doc.getElementById(sel) : null;
+        if (!root) root = doc.querySelector('main,#content,article,section,body');
+        if (!root) throw new Error('No mount node in '+url);
+  
+        // 注入
+        const frag = document.createElement('div');
+        frag.innerHTML = root.innerHTML;
+        fixRelativeUrls(frag, res.url);
+        slot.innerHTML = frag.innerHTML;
+        reviveScripts(slot, res.url);
+        slot.classList.add('sec-loaded');
+      }catch(err){
+        console.error('[include]', spec, err);
+        slot.innerHTML = `<div style="opacity:.65">Failed to load: ${spec}</div>`;
+      }
+    }));
+  })();
+  </script>
+<script>
+  (function(){
+    const rail     = document.getElementById('leftRail');
+    const card     = document.getElementById('railPreview');
+    const mediaBox = card?.querySelector('.rp-media');
+    const zoomBtn  = card?.querySelector('.zoom-icon');
+    const backdrop = document.getElementById('previewBackdrop'); 
+    if(!rail || !card || !mediaBox) return;
+  
+    let CARD_W = window.innerWidth * 0.7;   // 对应 width:70vw
+    let CARD_H = window.innerHeight * 0.7;  // 对应 height:70vh
+
+    window.addEventListener('resize', ()=>{
+     CARD_W = window.innerWidth * 0.7;
+     CARD_H = window.innerHeight * 0.7;
+    });
+
+    let hideTimer = 0;
+  
+    function buildIframe(src, opts={}){
+      const wrap = document.createElement('div');
+      wrap.className = 'rp-iframe-wrap';
+  
+      const ifr = document.createElement('iframe');
+      ifr.className = 'rp-iframe';
+      ifr.src = src;
+      ifr.setAttribute('tabindex','-1');
+      ifr.setAttribute('aria-hidden','true');
+      ifr.setAttribute('loading','lazy');
+      wrap.appendChild(ifr);
+  
+      const PAGE_W = +opts.pageW || 1280;
+      const PAGE_H = +opts.pageH || 800;
+  
+      const scaleCover = Math.max(CARD_W / PAGE_W, CARD_H / PAGE_H);
+      const baseScale  = opts.baseScale  || scaleCover * 0.98;
+      const hoverScale = opts.hoverScale || baseScale * 1.12;
+  
+      function centerOffset(scale){
+        const needX = Math.max(0, (PAGE_W - CARD_W / scale) / 2);
+        const needY = Math.max(0, (PAGE_H - CARD_H / scale) / 2);
+        return {x: needX, y: needY};
+      }
+      let focusX = (opts.focusX != null) ? +opts.focusX : centerOffset(baseScale).x;
+      let focusY = (opts.focusY != null) ? +opts.focusY : centerOffset(baseScale).y;
+  
+      function apply(scale){
+        if (opts.focusX == null || opts.focusY == null){
+          const c = centerOffset(scale);
+          if (opts.focusX == null) focusX = c.x;
+          if (opts.focusY == null) focusY = c.y;
+        }
+        ifr.style.transform = `translate(${-focusX}px, ${-focusY}px) scale(${scale})`;
+      }
+      apply(baseScale);
+  
+      // 预览显示/隐藏时，轻微放大/还原
+      const mo = new MutationObserver(()=>{
+        const show = card.classList.contains('show');
+        apply(show ? hoverScale : baseScale);
+      });
+      mo.observe(card, {attributes:true, attributeFilter:['class']});
+  
+      return wrap;
+    }
+  
+    function showPreview(el){
+      clearTimeout(hideTimer);
+  
+      const src = el.getAttribute('data-preview');
+      const typ = (el.getAttribute('data-type')||'').toLowerCase();
+  
+      // ✅ 关键：生成跳转目标（优先 href，其次 data-preview）
+      card.dataset.target = el.getAttribute('href') || src || '';
+  
+      mediaBox.innerHTML = '';
+      if (typ === 'page' || typ === 'iframe'){
+        const focusAttr = el.getAttribute('data-focus'); // "x,y" 可选
+        const opts = {};
+        if (focusAttr){
+          const [fx, fy] = focusAttr.split(',').map(n=>parseFloat(n)||0);
+          opts.focusX = fx; opts.focusY = fy;
+        }
+        mediaBox.appendChild(buildIframe(src, opts));
+      } else if (typ === 'video' || /\.mp4$|\.webm$/i.test(src||'')){
+        const v = document.createElement('video');
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+        mediaBox.appendChild(v);
+      } else if (src){
+        const img = document.createElement('img');
+        img.src = src; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+        mediaBox.appendChild(img);
+      }
+  
+      card.classList.add('show');
+      card.setAttribute('aria-hidden','false');
+      if (backdrop){ backdrop.classList.add('show'); backdrop.setAttribute('aria-hidden','false'); }
+    }
+  
+    function hidePreview(){
+      hideTimer = setTimeout(()=>{
+        card.classList.remove('show');
+        card.setAttribute('aria-hidden','true');
+        mediaBox.innerHTML = '';
+        if (backdrop){ backdrop.classList.remove('show'); backdrop.setAttribute('aria-hidden','true'); }
+      }, 80);
+    }
+  
+    // 事件
+    rail.querySelectorAll('.sq').forEach(sq=>{
+      sq.addEventListener('mouseenter', ()=>showPreview(sq));
+      sq.addEventListener('focus',     ()=>showPreview(sq));
+      sq.addEventListener('mouseleave', hidePreview);
+      sq.addEventListener('blur',      hidePreview);
+    });
+    card.addEventListener('mouseenter', ()=>clearTimeout(hideTimer));
+    card.addEventListener('mouseleave', hidePreview);
+    if (backdrop) backdrop.addEventListener('click', hidePreview);
+  
+    // ✅ zoom 图标：点击直接跳转到 dataset.target
+    if (zoomBtn){
+      zoomBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const url = card.dataset.target || '';
+        if (url) window.location.href = url;  // 新标签：window.open(url,'_blank')
+      });
+    }
+  })();
+  </script>
+  
+</body>
+</html>

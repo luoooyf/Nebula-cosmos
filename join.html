@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nebula Cosmos — Entry</title>
+  <style>
+    :root{
+      --bg:#0a0a0a;
+      --fg:#eaeaea;
+      --muted:#bdbdbd;
+      --line:#2a2a2a;
+      --glass:rgba(255,255,255,.08);
+      --glass-strong:rgba(255,255,255,.12);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+body{
+  margin:0; 
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color:var(--fg); 
+  background:var(--bg);
+  overflow-y:auto; 
+  scroll-behavior:smooth; 
+}
+
+html{
+  scroll-snap-type: y proximity;
+}
+
+section{
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.footer{
+  min-height:100dvh; 
+}
+
+.hero { cursor: none; }
+
+#joinCursor{
+  position: fixed;
+  left: 0; top: 0;
+  width: 70px; 
+  height: 36px; 
+  border-radius: 999px;
+  background: #ffffff58;
+  color: #fff;
+  display: grid; 
+  place-items: center;
+  font-size: 15px; 
+  letter-spacing: .01em;
+  font-weight: 600;
+  text-transform: uppercase;
+  transform-origin: center center;
+  pointer-events: none;  
+  z-index: 1001;
+  transform: translate(-9999px,-9999px); 
+  transition: transform .06s linear, opacity .25s ease, filter .25s ease;
+  opacity: .95;
+  mix-blend-mode: difference; 
+  box-shadow: 0 2px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+}
+
+#joinCursor span{
+  transform: translateY(0.5px); 
+}
+
+#joinCursor.is-down{ filter: brightness(1.15); transform: translate(var(--x), var(--y)) scale(.96); }
+
+body.email-shown #joinCursor{ opacity: 0; }
+body.email-shown .hero{ cursor: auto; }
+
+#starfield{
+  position: fixed;
+  inset: 0;
+  z-index: 1;  
+  pointer-events: none;
+  background: transparent;
+}
+
+.corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.corner::before,
+.corner::after {
+  content: '';
+  position: absolute;
+  background: rgb(255, 255, 255);
+}
+
+.corner::before { width: 100%; height: 1.5px; top: 0; left: 0; }
+.corner::after  { width: 1.5px; height: 100%; top: 0; left: 0; }
+
+.corner.tl { top: 20px; left: 20px; }
+.corner.tr { top: 20px; right: 20px; transform: rotateY(180deg); }
+.corner.bl { bottom: 20px; left: 20px; transform: rotateX(180deg); }
+.corner.br { bottom: 20px; right: 20px; transform: rotate(180deg); }
+
+.frame-corners::before,
+.frame-corners::after,
+.frame-corners span::before,
+.frame-corners span::after {
+  background: rgba(255,255,255,0.08);
+}
+
+.frame-border {
+  position: absolute;
+  background: rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.frame-border.top,
+.frame-border.bottom {
+  left: 40px; 
+  right: 40px;
+  height: 1px;
+}
+.frame-border.left,
+.frame-border.right {
+  top: 40px; 
+  bottom: 40px;
+  width: 1px;
+}
+.frame-border.top    { top: 10px; }
+.frame-border.bottom { bottom: 10px; }
+.frame-border.left   { left: 10px; }
+.frame-border.right  { right: 10px; }
+
+
+.hero{
+  height:100dvh;
+  padding:0;
+  overflow:hidden;
+  position: relative; 
+}
+
+.hero-inner{
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stack{ 
+  grid-row:2; 
+  text-align:center; 
+}
+
+.kicker{ 
+  margin-top:.1rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(9px, .72vw, 11px);
+  letter-spacing: .08em;
+  position: relative;
+  z-index: 2;
+  opacity: 0; filter: blur(12px);
+  animation: fadeBlur 1.2s ease forwards;
+  animation-delay: .6s;
+}
+
+    @keyframes fadeBlur{
+  0%  {opacity:0; filter:blur(12px); transform: translateY(12px);}
+  60% {opacity:1; filter:blur(6px);  transform: translateY(4px);}
+  100%{opacity:1; filter:blur(0);    transform: translateY(0);}
+}
+
+h1{
+  margin:0 0 10px;
+  text-transform: uppercase;
+  font-size: clamp(36px, 3.6vw, 50px);
+  letter-spacing: -0.06em;
+  line-height: 1.0;
+  font-weight: 400;
+  position: static;  
+  z-index: auto;
+  margin: 0;
+  width: 100%;
+  padding: 2px 0;
+  background: transparent; 
+  backdrop-filter: none;
+  opacity: 0; 
+  filter: blur(12px);
+  animation: fadeBlur 1.2s ease forwards;
+  transition: font-size .38s ease, letter-spacing .38s ease,
+              padding .38s ease, background .38s ease, opacity .38s ease;
+ }
+
+/* ENTER dot */
+
+#frostOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35); 
+  backdrop-filter: blur(12px); 
+  opacity: 0;
+  pointer-events: none; 
+  transition: opacity 0.4s ease;
+  z-index: 15;   
+}
+
+body.enter-hover #frostOverlay {
+  opacity: 1;
+}
+
+.join-wrapper{ 
+  margin-top: clamp(16px, 3vh, 40px); 
+  display:flex; 
+  justify-content:center; 
+}
+
+.join-wrapper .enter-btn{
+  position: relative; 
+  left:auto; top:auto; transform:none;
+  opacity: 1; 
+  --size:45px; width:var(--size); height:var(--size);
+}
+
+.join-wrapper .enter-btn:hover .enter-icon{ opacity:0; transform: scale(.92); }
+
+body.enter-hover #frostOverlay{ opacity:1; }
+
+.enter-btn{
+  --size: 45px; 
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 0;               
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;  
+  box-shadow: 0 0 10px rgba(255,255,255,0.3); 
+  transition: width .35s ease, height .35s ease,
+              border-radius .35s ease, opacity .35s ease,
+              transform .2s ease, background .25s ease;
+  z-index: 20;
+}
+
+.enter-icon{
+  width: 100%; 
+  height: 100%; 
+  display:block;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.enter-btn:hover{
+  width: 300px;  
+  height: 45px; 
+  border-radius: 28px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid #fff; 
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+
+.enter-btn:hover .enter-icon{
+  opacity:0; transform: scale(.92);
+}
+
+.enter-btn:focus-visible{
+  outline:2px solid #fff; 
+  outline-offset:4px;
+}
+
+.enter-btn.enter--inline{
+  position: relative;  
+  left:auto; top:auto; transform:none;
+  opacity: 1; 
+  --size:45px; width:var(--size); height:var(--size);
+}
+
+.enter-btn.enter--inline:hover{
+  width:300px; height:45px; border-radius:28px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid #fff; backdrop-filter: blur(.5px);
+  box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+.enter-btn.enter--inline:hover .enter-icon{ opacity:0; transform: scale(.92); }
+
+body.enter-hover #frostOverlay{ opacity:1; } 
+
+.email-wrap{ 
+  position: fixed;
+  left:50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  width:min(420px,64vw);
+  display:flex; 
+  align-items:center; 
+  gap:10px; 
+  background:var(--glass); 
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:18px;
+  padding:6px 10px 6px 12px;
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s ease, transform .45s ease;
+}
+
+body.email-shown .email-wrap{
+  opacity: 1 !important;
+  transform: translate(-50%, -45%) !important; 
+  pointer-events: auto !important;
+  filter: none !important;
+}
+
+body.email-shown .hover-cards-group{ 
+  opacity: 0 !important; 
+  pointer-events: none !important; 
+}
+
+body.email-shown #frostOverlay{
+  opacity: 0 !important; 
+  pointer-events: none !important;
+}
+
+.email-wrap:focus-within{ 
+  background:var(--glass-strong); 
+  border-color:#fff; 
+  box-shadow:0 0 0 1px rgba(255,255,255,.2) inset, 0 0 16px rgba(255,255,255,.06); 
+}
+   
+.email{ 
+  flex:1; 
+  height:30px; 
+  border:0; 
+  outline:0; 
+  background:transparent; 
+  color:var(--fg); 
+  font-size:10px; 
+  letter-spacing:.01em;
+}
+
+.email::placeholder{
+  color:#8f8f8f; 
+}
+
+.send{ 
+  width:40px; 
+  height:40px; 
+  display:grid; 
+  place-items:center; 
+  border-radius:14px; 
+  border:1px solid rgba(255,255,255,.35); 
+  background:rgba(255,255,255,.05);
+  cursor:pointer; 
+  transition:.25s ease; 
+  backdrop-filter: blur(.5px);
+}
+
+.send:hover{ 
+  border-color:#fff; 
+  background:var(--glass-strong); 
+  box-shadow:0 0 10px rgba(255,255,255,.25); 
+}
+
+.send svg{ 
+  width:20px; 
+  height:20px;
+  color:#fff; 
+}
+
+@keyframes fadeUp{
+  to{opacity:1; translate:0 0}
+}
+
+/* Divider & Footer */
+.divider{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(255,255,255,.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+  z-index: 1000; 
+}
+
+body.footer-in-view .divider,
+.divider.show {   
+  opacity: .9;
+}
+
+.divider.show {
+  opacity: .9;  
+}
+
+.footer{ 
+  min-height:40svh; 
+  display:flex; 
+  flex-direction:column; 
+  align-items:center; 
+  justify-content:flex-start; 
+  padding:40px 20px 24px; gap:22px; 
+}
+
+.foot-logo{ 
+  width:34px; 
+  height:34px; border-radius:999px; border:1px solid rgba(255,255,255,.4); display:grid; place-items:center; }
+
+  .copyright{ 
+  text-align:center; 
+  color:#ccc; 
+  font-size:14px; 
+  letter-spacing:.08em; 
+  text-transform:uppercase;
+}
+
+.copyright small{ 
+  display:block; 
+  color:#9a9a9a; 
+  letter-spacing:.14em; 
+  margin-top:6px; 
+}
+
+body.footer-in-view .email-wrap,
+body.enter-hover .email-wrap{
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(10px);
+}
+
+/* === Left Rail（小方块导航）=== */
+.rail{
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 860;    
+  pointer-events: auto;
+}
+
+.rail .sq{
+  width: 14px;
+  height: 14px;
+  display: block;
+  background: rgba(255,255,255,.15);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset;
+  opacity: .55;
+  transition: opacity .2s ease, transform .2s ease, background .2s ease;
+  cursor: pointer;
+}
+
+.rail .sq:hover,
+.rail .sq:focus{ 
+  opacity: 1; 
+  background: rgba(255,255,255,.9);
+  transform: translateX(2px); 
+  outline: none;
+}
+
+.rail .sq::after{
+  content: attr(data-label);
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 12px/1.2 system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  color: rgba(255,255,255,.8);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.rail .sq:hover::after,
+.rail .sq:focus::after{
+  opacity: .95;
+  transform: translateY(-50%) translateX(2px);
+}
+
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+}
+
+#previewBackdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);  
+  backdrop-filter: blur(12px); 
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;      
+  transition: opacity .25s ease;
+  z-index: 800;    
+}
+
+#previewBackdrop.show{
+  opacity: 1;
+  pointer-events: auto;   
+}
+
+#railPreview{
+  position: fixed;
+  left:50%; top:50%;
+  transform: translate(-50%, -50%);
+  width: 70vw; 
+  height: 70vh; 
+  border-radius:14px; 
+  overflow:hidden; 
+  opacity:0; 
+  pointer-events:none;
+  background: radial-gradient(120% 120% at 10% 0%, rgba(255,255,255,.06), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.14); 
+  backdrop-filter: blur(8px);
+  transition: opacity .22s ease, transform .22s ease; 
+  z-index:820; 
+}
+
+#railPreview.show{
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.02); 
+  pointer-events: auto; 
+}
+
+#railPreview .rp-media{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe-wrap{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe{
+  position:absolute; top:0; left:0;
+  width:1280px; height:800px;
+  transform-origin: 0 0;
+  border:0;
+  filter:saturate(1.02) brightness(.96);
+  transition: transform .28s ease, filter .28s ease;
+}
+
+.zoom-icon{
+  position:absolute; 
+  right:12px;
+  bottom:12px;
+  display:inline-flex; 
+  align-items:center; 
+  justify-content:center;
+  width:28px; height:28px; 
+  border-radius: 999px;
+  color: rgba(255,255,255,.75);
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(6px);
+  opacity: 0;           
+  transform: scale(.96);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease, color .2s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3; 
+}
+
+#railPreview.show .zoom-icon{
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hover-cards-group{
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);  
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease, transform .35s ease;
+  z-index: 30;  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+}
+
+.enter-btn:hover + .hover-cards-group,
+.hover-cards-group:hover,
+body.enter-hover .hover-cards-group{
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+body.enter-hover .enter-btn{
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.92);
+  background: transparent !important;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.svc-grid{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+  gap: 36px;
+  align-items: center;
+  justify-content: center;
+  transform: scale(.86); 
+}
+
+.svc-card{
+  aspect-ratio: 1/1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+  background: radial-gradient(
+  140% 140% at 50% 0%,
+  rgba(255,255,255,.12),
+  rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 32px 28px 28px;
+  transition: .35s ease;
+  max-width: 280px; 
+  border-radius: 0; 
+}
+
+.svc-card:hover{
+  background: rgba(255,255,255,.14);
+  border-color: rgba(255,255,255,.24);
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 6px 22px rgba(0,0,0,.26);
+}
+
+.svc-icon{
+  font-size: 40px;
+  opacity: .8;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  transform: translateY(-4px); 
+}
+
+.svc-title{
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.svc-copy, .svc-list{
+  font-size: .75rem;
+  opacity: .8;
+  line-height: 1.35;
+  margin: -.5rem 0 0;
+}
+
+.svc-list{
+  font-size: .75rem;
+  display: grid;
+  gap: 3px;
+}
+
+.svc-title,
+.svc-copy,
+.svc-list,
+.svc-card li,
+.svc-icon{
+  color: #fff !important;
+  opacity: .92;
+}
+
+@media (max-width:540px){
+.email{ font-size:15px; }
+}
+
+.email{ font-size:15px; }
+
+/* === Nebula — Unified Tokens === */
+:root{
+  --bg:#000000;
+  --fg:#eaeaea;
+  --muted:#bdbdbd;
+  --line:rgba(255,255,255,.22);
+  --glass:rgba(255,255,255,.08);
+  --glass-strong:rgba(255,255,255,.12);
+
+  --title-case: uppercase;
+  --title-size: clamp(36px, 3.6vw, 50px);
+  --title-track: -0.06em;
+  --kicker-size: clamp(9px, .72vw, 11px);
+  --kicker-track: .08em;
+
+  --section-pad-x: clamp(16px,5vw,64px);
+  --section-pad-y: clamp(48px,10vw,120px);
+
+  --roller-col-gap: clamp(48px, 6vw, 96px);
+  --roller-row-gap: 8px;
+  --roller-mask: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+  --roller-font: clamp(18px, 2.2vw, 28px);
+}
+
+  </style>
+</head>
+<body>
+  <div id="joinCursor" aria-hidden="true">
+    <span>JOIN</span>
+  </div>
+
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <div class="frame-corners">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+  
+    <span class="frame-border top"></span>
+    <span class="frame-border left"></span>
+    <span class="frame-border right"></span>
+  </div>
+
+  <!-- HERO (default viewport matches p2) -->
+<section class="hero" aria-label="Entry">
+  <div class="hero-inner">
+  <div class="stack"> 
+    <h1 class="hero-title">STEP INTO THE NEBULA COSMOS</h1>
+    <div class="kicker">WHERE MINDS CONNECT AND CO-CREATE</div>
+  
+<div class="join-wrapper">
+  <button id="joinButton" class="enter-btn enter--inline" aria-label="Join Nebula">
+  <svg class="enter-icon" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(255,255,255,1)" stroke-width="2"/>
+    <circle cx="60" cy="60" r="40" fill="rgba(255,255,255,.50)"/>
+  </svg>    
+</button>
+
+<div class="hover-cards-group">
+  <div class="svc-grid">
+  <article class="svc-card">
+    <h3 class="svc-title">STAY CONNECTED</h3>
+    <div class="svc-icon">◎</div>
+    <p class="svc-copy">
+      Build your knowledge constellation or find sparks of cross-disciplinary collaboration.
+    </p>
+  </article>
+          
+  <article class="svc-card">
+    <h3 class="svc-title">BECOME A STAR</h3>
+    <div class="svc-icon">◌</div>
+    <p class="svc-copy">
+      Apply for Nebula membership and gain access to curated community opportunities.
+    </p>
+  </article>
+          
+  <article class="svc-card">
+    <h3 class="svc-title">BENEFITS</h3>
+    <div class="svc-icon">⟲</div>
+    <ul class="svc-list">
+     <li>Personalized Digital Identity</li>
+     <li>Skill Growth Exchange</li>
+     <li>Project Priority Access</li>
+    </ul>
+  </article>         
+</div>
+</div>  
+</div>
+
+</div>
+
+<div id="frostOverlay"></div>
+
+<!-- Email bar fixed within hero bottom area -->
+<form class="email-wrap" action="#" method="post" onsubmit="event.preventDefault();">
+  <input class="email" type="email" placeholder="Enter your email" aria-label="Email" required>
+  <button class="send" type="submit" aria-label="Submit">
+
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 17L17 7"/>
+      <path d="M8 7h9v9"/>
+    </svg>
+  </button>
+  </form>
+</section>
+
+  <div id="previewBackdrop" aria-hidden="true"></div>
+
+  <div id="railPreview" aria-hidden="true">
+    <div class="rp-media"></div>
+    <button class="zoom-icon" type="button" aria-label="Open"></button>
+  </div>
+
+  <!-- left rail -->
+  <div id="leftRail" class="rail">
+    <a href="./index.html"     class="sq" data-label="Home"
+       data-title="Home"
+       data-preview="./index.html" data-type="page"></a>
+  
+    <a href="./cosmosv4.html"  class="sq" data-label="Cosmos"
+       data-title="Cosmos"
+       data-preview="./cosmosv4.html" data-type="page"></a>
+  
+    <a href="./about.html"     class="sq" data-label="About"
+       data-title="About"
+       data-preview="./about.html" data-type="page"></a>
+  
+    <a href="./join.html"      class="sq" data-label="Join"
+       data-title="Join"
+       data-preview="./join.html" data-type="page"></a>
+  </div>
+
+  <div class="divider" aria-hidden="true"></div>
+
+  <!-- FOOTER (appears when scrolling down) -->
+  <section class="footer" aria-label="Footer">
+    <div class="foot-logo" aria-hidden="true">⚪</div>
+    <div class="copyright">
+      COPYRIGHT ©<br/>
+      <small>NEBULA COSMOS 2025</small>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const hero   = document.querySelector('.hero');
+      const cursor = document.getElementById('joinCursor');
+      const btn    = document.getElementById('joinButton');
+      const cards  = document.querySelector('.hover-cards-group');
+      if(!hero || !cursor || !btn) return;
+    
+      // ===== 自定义游标跟随 =====
+      let cursorW = cursor.offsetWidth, cursorH = cursor.offsetHeight;
+    
+      function onMove(e){
+        const x = e.clientX - cursorW/2;
+        const y = e.clientY - cursorH/2;
+        cursor.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      function onEnterHero(){ cursor.style.opacity = '0.95'; }
+      function onLeaveHero(){ cursor.style.opacity = '0'; }
+    
+      // ===== 点击后显示 email 的动作 =====
+      const showEmail = (evt) => {
+        // 退出 hover 态，避免样式把 email 隐藏
+        document.body.classList.remove('enter-hover');
+        // 切换为 email 模式
+        document.body.classList.add('email-shown');
+    
+        // 收起 JOIN 按钮
+        btn.style.opacity = 0;
+        btn.style.pointerEvents = 'none';
+    
+        // 收起自定义游标并恢复系统指针
+        cursor.style.opacity = '0';
+        cursor.style.display = 'none';
+        document.body.style.cursor = 'auto';
+    
+        // 解绑所有与自定义游标/hover相关的事件（包含 enter/leave）
+        hero.removeEventListener('mousemove', onMove);
+        hero.removeEventListener('mouseenter', onEnterHero);
+        hero.removeEventListener('mouseleave', onLeaveHero);
+        hero.removeEventListener('mousedown', down);
+        hero.removeEventListener('mouseup', up);
+        hero.removeEventListener('click', clickToShow);
+    
+        // 聚焦输入
+        const input = document.querySelector('.email');
+        if (input) setTimeout(() => input.focus(), 120);
+      };
+    
+      // ===== 点击触发（先定义，再绑定）=====
+      const clickToShow = (e) => {
+        if (!document.body.classList.contains('email-shown')) {
+          e.stopPropagation();
+          showEmail(e);
+        }
+      };
+    
+      // ===== 按压反馈（若你有按压样式）=====
+      function down(){ cursor.classList.add('is-down'); }
+      function up(){ cursor.classList.remove('is-down'); }
+    
+      // ===== 事件绑定 =====
+      hero.addEventListener('mouseenter', onEnterHero);
+      hero.addEventListener('mouseleave', onLeaveHero);
+      hero.addEventListener('mousemove', onMove);
+      hero.addEventListener('mousedown', down);
+      hero.addEventListener('mouseup', up);
+      hero.addEventListener('click', clickToShow);
+    
+      // 显式给按钮也绑定（避免被上层覆盖）
+      btn.addEventListener('click', clickToShow);
+    
+      // 卡片区域：只有在未显示 email 时才允许进入 hover 态
+      if (cards){
+        cards.addEventListener('mouseenter', ()=>{
+          if (!document.body.classList.contains('email-shown')){
+            document.body.classList.add('enter-hover');
+          }
+        });
+        cards.addEventListener('mouseleave', ()=>{
+          if (!document.body.classList.contains('email-shown')){
+            document.body.classList.remove('enter-hover');
+          }
+        });
+      }
+    })();
+    </script>
+    
+<script>
+  (() => {
+  const cvs = document.getElementById('starfield');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, stars = [], mouse = {x: .5, y: .5}, t = 0;
+
+  function resize(){
+    W = cvs.width  = Math.floor(innerWidth  * DPR);
+    H = cvs.height = Math.floor(innerHeight * DPR);
+    cvs.style.width  = innerWidth + 'px';
+    cvs.style.height = innerHeight + 'px';
+    spawn();
+  }
+
+  function spawn(){
+    const count = Math.round((W * H) / (11000 * DPR)); 
+    stars = Array.from({length: count}, () => {
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: (Math.random() * 0.9 + 0.2) * DPR, 
+        a0: Math.random() * Math.PI * 2, 
+        tw: 0.35 + Math.random() * 0.9, 
+        d: 0.2 + Math.random() * 1.4,  
+        hue: 210 + Math.random() * 60  
+      };
+    });
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    mouse.x = e.clientX / innerWidth;
+    mouse.y = e.clientY / innerHeight;
+  }, {passive:true});
+
+  const meteors = [];
+  window.addEventListener('click', (e) => {
+    const x = e.clientX * DPR, y = e.clientY * DPR;
+    meteors.push({x, y, vx: (Math.random()*2+3)*DPR, vy: (-Math.random()*1-1.2)*DPR, life: 1});
+  });
+
+  function step(){
+    t += 0.016;
+    ctx.clearRect(0,0,W,H);
+
+    ctx.globalCompositeOperation = 'screen';
+    for (const s of stars){
+      const px = (mouse.x - .5) * s.d * 12 * DPR;
+      const py = (mouse.y - .5) * s.d * 12 * DPR;
+
+      // 闪烁：sin 波 + 基础 alpha
+      const tw = (Math.sin(t * (0.6 + s.tw) + s.a0) * .5 + .5) * 0.65 + 0.2;
+
+      ctx.beginPath();
+      ctx.arc(s.x + px, s.y + py, s.r, 0, Math.PI*2);
+      // 冷白到微蓝
+      ctx.fillStyle = `hsla(${s.hue}, 30%, 80%, ${tw})`;
+      ctx.fill();
+
+      // 极小概率加“光晕”
+      if (tw > 0.8 && s.r > 0.8) {
+        const g = ctx.createRadialGradient(s.x+px, s.y+py, 0, s.x+px, s.y+py, s.r*6);
+        g.addColorStop(0, `hsla(${s.hue}, 70%, 90%, ${tw*0.12})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x+px, s.y+py, s.r*6, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // 流星
+    for (let i = meteors.length - 1; i >= 0; i--){
+      const m = meteors[i];
+      m.x += m.vx; m.y += m.vy; m.life *= 0.97;
+      ctx.strokeStyle = `rgba(255,255,255,${0.8*m.life})`;
+      ctx.lineWidth = 1.2 * DPR;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - 22*DPR, m.y + 8*DPR);
+      ctx.stroke();
+      if (m.life < 0.05 || m.x > W || m.y < 0) meteors.splice(i,1);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(step);
+})();
+
+    document.querySelector('.enter-btn')?.addEventListener('click',()=>{
+      document.querySelector('.email')?.focus();
+    });
+
+(() => {
+  const btn  = document.getElementById('joinButton');
+  const cards = document.querySelector('.hover-cards-group');
+  if (!btn || !cards) return;
+
+  btn.addEventListener('mouseenter', ()=> document.body.classList.add('enter-hover'));
+  btn.addEventListener('mouseleave', ()=> document.body.classList.remove('enter-hover'));
+  btn.addEventListener('focus',     ()=> document.body.classList.add('enter-hover'));
+  btn.addEventListener('blur',      ()=> document.body.classList.remove('enter-hover'));
+
+  cards.addEventListener('mouseenter', ()=> document.body.classList.add('enter-hover'));
+  cards.addEventListener('mouseleave', ()=> document.body.classList.remove('enter-hover'));
+})();
+
+
+// Divider 仅在 footer 出现时显示
+(() => {
+  const divider = document.querySelector('.divider');
+  const footer  = document.querySelector('.footer');
+  if (!divider || !footer) return;
+
+  const io = new IntersectionObserver(
+    entries => {
+      const hit = entries.some(e => e.isIntersecting);
+      divider.classList.toggle('show', hit); 
+    },
+    { root: null, threshold: 0.01 }  
+  );
+  io.observe(footer);
+})();
+
+(() => {
+  const footer = document.querySelector('.footer');
+  if (!footer) return;
+
+  const ioFooter = new IntersectionObserver(
+    (entries) => {
+      const inView = entries.some(e => e.isIntersecting);
+      document.body.classList.toggle('footer-in-view', inView);
+    },
+    { root: null, threshold: 0.15 } // 露出 15% 才算进入，避免闪烁
+  );
+
+  ioFooter.observe(footer);
+})();
+
+(function(){
+    const rail     = document.getElementById('leftRail');
+    const card     = document.getElementById('railPreview');
+    const mediaBox = card?.querySelector('.rp-media');
+    const zoomBtn  = card?.querySelector('.zoom-icon');
+    const backdrop = document.getElementById('previewBackdrop'); 
+    if(!rail || !card || !mediaBox) return;
+  
+    let CARD_W = window.innerWidth * 0.7;   // 对应 width:70vw
+    let CARD_H = window.innerHeight * 0.7;  // 对应 height:70vh
+
+    window.addEventListener('resize', ()=>{
+     CARD_W = window.innerWidth * 0.7;
+     CARD_H = window.innerHeight * 0.7;
+    });
+
+    let hideTimer = 0;
+  
+    function buildIframe(src, opts={}){
+      const wrap = document.createElement('div');
+      wrap.className = 'rp-iframe-wrap';
+  
+      const ifr = document.createElement('iframe');
+      ifr.className = 'rp-iframe';
+      ifr.src = src;
+      ifr.setAttribute('tabindex','-1');
+      ifr.setAttribute('aria-hidden','true');
+      ifr.setAttribute('loading','lazy');
+      wrap.appendChild(ifr);
+  
+      const PAGE_W = +opts.pageW || 1280;
+      const PAGE_H = +opts.pageH || 800;
+  
+      const scaleCover = Math.max(CARD_W / PAGE_W, CARD_H / PAGE_H);
+      const baseScale  = opts.baseScale  || scaleCover * 0.98;
+      const hoverScale = opts.hoverScale || baseScale * 1.12;
+  
+      function centerOffset(scale){
+        const needX = Math.max(0, (PAGE_W - CARD_W / scale) / 2);
+        const needY = Math.max(0, (PAGE_H - CARD_H / scale) / 2);
+        return {x: needX, y: needY};
+      }
+      let focusX = (opts.focusX != null) ? +opts.focusX : centerOffset(baseScale).x;
+      let focusY = (opts.focusY != null) ? +opts.focusY : centerOffset(baseScale).y;
+  
+      function apply(scale){
+        if (opts.focusX == null || opts.focusY == null){
+          const c = centerOffset(scale);
+          if (opts.focusX == null) focusX = c.x;
+          if (opts.focusY == null) focusY = c.y;
+        }
+        ifr.style.transform = `translate(${-focusX}px, ${-focusY}px) scale(${scale})`;
+      }
+      apply(baseScale);
+  
+      // 预览显示/隐藏时，轻微放大/还原
+      const mo = new MutationObserver(()=>{
+        const show = card.classList.contains('show');
+        apply(show ? hoverScale : baseScale);
+      });
+      mo.observe(card, {attributes:true, attributeFilter:['class']});
+  
+      return wrap;
+    }
+  
+    function showPreview(el){
+      clearTimeout(hideTimer);
+  
+      const src = el.getAttribute('data-preview');
+      const typ = (el.getAttribute('data-type')||'').toLowerCase();
+      card.dataset.target = el.getAttribute('href') || src || '';
+  
+      mediaBox.innerHTML = '';
+      if (typ === 'page' || typ === 'iframe'){
+        const focusAttr = el.getAttribute('data-focus'); // "x,y" 可选
+        const opts = {};
+        if (focusAttr){
+          const [fx, fy] = focusAttr.split(',').map(n=>parseFloat(n)||0);
+          opts.focusX = fx; opts.focusY = fy;
+        }
+        mediaBox.appendChild(buildIframe(src, opts));
+      } else if (typ === 'video' || /\.mp4$|\.webm$/i.test(src||'')){
+        const v = document.createElement('video');
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+        mediaBox.appendChild(v);
+      } else if (src){
+        const img = document.createElement('img');
+        img.src = src; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+        mediaBox.appendChild(img);
+      }
+  
+      card.classList.add('show');
+      card.setAttribute('aria-hidden','false');
+      if (backdrop){ backdrop.classList.add('show'); backdrop.setAttribute('aria-hidden','false'); }
+    }
+  
+    function hidePreview(){
+      hideTimer = setTimeout(()=>{
+        card.classList.remove('show');
+        card.setAttribute('aria-hidden','true');
+        mediaBox.innerHTML = '';
+        if (backdrop){ backdrop.classList.remove('show'); backdrop.setAttribute('aria-hidden','true'); }
+      }, 80);
+    }
+  
+    // 事件
+    rail.querySelectorAll('.sq').forEach(sq=>{
+      sq.addEventListener('mouseenter', ()=>showPreview(sq));
+      sq.addEventListener('focus',     ()=>showPreview(sq));
+      sq.addEventListener('mouseleave', hidePreview);
+      sq.addEventListener('blur',      hidePreview);
+    });
+    card.addEventListener('mouseenter', ()=>clearTimeout(hideTimer));
+    card.addEventListener('mouseleave', hidePreview);
+    if (backdrop) backdrop.addEventListener('click', hidePreview);
+  
+    // ✅ zoom 图标：点击直接跳转到 dataset.target
+    if (zoomBtn){
+      zoomBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const url = card.dataset.target || '';
+        if (url) window.location.href = url;  // 新标签：window.open(url,'_blank')
+      });
+    }
+  })();
+  
+  (() => {
+  const rail = document.getElementById('leftRail') || document.querySelector('.rail');
+  if (!rail) return;
+
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+  rail.querySelectorAll('.sq').forEach(a => {
+    const href = (a.getAttribute('href') || a.dataset.preview || '').split('/').pop().toLowerCase();
+    const isHere = href === here;
+
+    a.classList.toggle('active', isHere);
+    if (isHere) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+})();
+
+  </script>
+</body>
+</html>

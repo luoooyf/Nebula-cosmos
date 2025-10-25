@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cosmos</title>
+<style>
+  html,body{
+    margin:0;
+    height:100%;
+    background: #000 100%;
+    overflow:hidden;
+    font-family:ui-sans-serif,-apple-system,PingFang SC,Segoe UI,Roboto,Arial,Helvetica Neue,sans-serif;
+  }
+  
+  #wrap{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:grid;
+    place-items:center;
+    perspective:1200px;
+  }
+
+#galaxy{
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  display:grid; place-items:center;
+  opacity:.85; transform: scale(1.4) rotate(0deg);
+  filter: brightness(1.05) contrast(1.05) saturate(1.05) blur(.2px);
+  animation: galaxyZoom 1.6s cubic-bezier(.25,.8,.25,1) forwards,
+             galaxySpin 18s linear infinite;
+}
+
+#galaxy::before{
+  content:"";
+  width:min(80vmin, 820px);
+  height:min(80vmin, 820px);
+  border-radius:50%;
+  background:
+    radial-gradient(120% 120% at 30% 30%, rgba(255,255,255,.12), rgba(255,255,255,0) 55%) ,
+    radial-gradient(closest-side, rgba(190,220,255,.08), rgba(40,40,60,.12) 60%, rgba(0,0,0,.0) 70%);
+  mask:
+    radial-gradient(closest-side, #000 68%, rgba(0,0,0,.0) 72%);        /* 球形边缘裁剪 */
+  box-shadow:
+    inset 0 0 60px rgba(0,0,0,.65),
+    0 0 120px rgba(100,140,255,.08);
+  position:relative;
+  overflow:hidden;
+}
+
+#galaxy::after{
+  content:"";
+  position:absolute; inset:0; border-radius:50%;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 55% 50%, rgba(255,255,255,.65), transparent 60%);
+  filter: blur(.1px);
+  opacity:.85;
+}
+
+@keyframes galaxyZoom{
+  0%   { opacity:.85; transform: scale(1.4) rotate(0deg); }
+  70%  { opacity:.35; transform: scale(1.05) rotate(6deg); }
+  100% { opacity:.10; transform: scale(1.00) rotate(8deg); }
+}
+@keyframes galaxySpin{
+  to { transform: scale(1.00) rotate(368deg); }
+}
+
+.dot{
+  position:absolute; top:50%; left:50%;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 60%);
+  opacity:.85;
+  transform-style:preserve-3d;
+  will-change: opacity; 
+  /* animation: dotTwinkle 3.2s ease-in-out infinite; */
+  animation-delay: calc(var(--tw, 0) * 1s);
+}
+
+@keyframes dotTwinkle{
+  0%,100%{ opacity: .55; }
+  50%    { opacity: 1;   }
+}
+
+.star-in{
+  width:100%; height:100%;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 8px rgba(255,255,255,.65);
+  transform:translate(var(--sx,0), var(--sy,0)) scale(0);
+  animation:flyIn 1.9s cubic-bezier(.25,.8,.25,1) forwards; /* 会飞到父层(0,0) */
+  will-change:transform,opacity;
+}
+
+.star-in.pulse{
+  animation: flyIn 1.9s cubic-bezier(.25,.8,.25,1) forwards,
+             starPulse 2.8s ease-in-out infinite .9s;
+}
+@keyframes starPulse{
+  0%,100% { transform: translate(var(--sx,0), var(--sy,0)) scale(1.00); filter: brightness(1.00); }
+  50%     { transform: translate(var(--sx,0), var(--sy,0)) scale(1.08); filter: brightness(1.15); }
+}
+
+#sphere{
+  position:relative;
+  width:clamp(520px, 82vmin, 1200px);
+  height:clamp(520px, 82vmin, 1200px);
+  transform-style:preserve-3d;
+  transform:rotateX(-10deg) rotateY(0deg);
+  opacity:0;
+  transition:transform 1.4s cubic-bezier(.25,.8,.25,1),opacity 1.0s ease;
+  z-index:1;
+}
+
+  #sphereCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  image-rendering: optimizeSpeed;
+  will-change: transform;
+}
+
+  #sphere.formed{ 
+    transform:rotateX(-10deg) rotateY(0deg); 
+    opacity:1; 
+  }
+
+  #sphere::before{
+  content:"";
+  position:absolute;
+  inset:-4vmin;       
+  border-radius:50%;
+  pointer-events:none;
+  background: radial-gradient(circle at center, #151515 0%, #000 100%);
+  filter: blur(30px);
+  opacity:.55;
+  z-index: 0; 
+}
+
+  #sphere::after{
+  content:"";
+  position:absolute; 
+  inset: -5%;
+  border-radius:50%;
+  pointer-events:none;
+  background: radial-gradient(circle, rgba(100,100,100,0.15) 0%, rgba(0,0,0,0) 70%);
+  mix-blend-mode: screen;
+}
+
+  .item{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:12vmin;
+    height:8vmin;
+    margin:-4vmin -6vmin;
+    transform-style:preserve-3d;
+  }
+
+  .tile-in{
+  width:100%;
+  height:100%;
+  background:rgba(255,255,255,.04);
+  border-radius:2px;
+  box-shadow:0 8px 30px rgba(0,0,0,.45); /* 恢复这一行 */
+  transform:translate(var(--sx,0), var(--sy,0)) scale(0);
+  opacity:0;
+  animation:flyIn 1.6s cubic-bezier(.25,.8,.25,1) forwards;
+  will-change:transform,opacity;
+}
+
+  #dust{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .speck{ 
+    position:absolute; 
+  }
+
+  .speck-in{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:#fff;
+    opacity:.18;
+    filter:blur(.3px);
+    transform:translate(var(--sx,0), var(--sy,0)) scale(0);
+    animation:flyIn 2.0s cubic-bezier(.25,.8,.25,1) forwards;
+    will-change:transform,opacity;
+  }
+
+  #stars{
+  position:absolute;
+  inset:0;
+  z-index: 10;  
+  pointer-events: none;
+ }
+
+  #stars .star{ position:absolute; z-index:1; pointer-events: none; }   
+  #stars .star-in{ pointer-events: auto; } 
+  #stars .tag{ pointer-events: none; } 
+  #stars .preview{ pointer-events: none; } 
+  .preview.show{ pointer-events: auto; } 
+  .star{ position:absolute;}
+  #stars .star.active{ z-index: 1000; }
+
+  .star-in{
+  width:100%; 
+  height:100%;
+  border-radius:50%;
+  background: #aaa;
+  box-shadow:0 0 12px rgba(255,255,255,.75);
+  transform: translate(0,0) scale(1) !important;
+  animation: none !important;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+  
+.star:hover .star-in{ 
+  cursor: pointer;
+  background: #fff;
+  scale: 2;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+}
+
+.tag{
+  position:absolute;
+  left:50%;
+  top:-1.6vmin;
+  transform:translate(-50%,-100%) scale(1);
+  transform-origin:50% 100%;
+  padding:.25vmin .7vmin;
+  font:500 1.4vmin/1.2 Helvetica,sans-serif;
+  color:#eee;
+  white-space:nowrap;
+  opacity:1;   
+  pointer-events:none;  
+  transition:background .2s, box-shadow .2s;
+}
+
+.preview{
+  position:absolute;
+  left:50%;
+  top:-2.2vmin;
+  transform:translate(-50%,-100%) scale(.96);
+  transform-origin:50% 100%;
+  width:min(36vmin, 380px);
+  border-radius:10px;
+  background:rgba(20,20,20,.9);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  padding:10px;
+  opacity:0; 
+  pointer-events:none; 
+  transition:opacity .18s ease, transform .18s ease;
+  z-index:10;
+}
+
+.preview.show{
+  opacity:1;
+  transform:translate(-50%,-100%) scale(1);
+  pointer-events:auto; 
+}
+
+.preview img{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:8px;
+}
+.preview .meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+  font:12px/1.2 system-ui,Helvetica,Arial;
+  color:#ddd;
+  gap:8px;
+}
+
+.preview .meta a{
+  color:#fff;
+  text-decoration:none;
+  background:#444;
+  padding:.2em .6em;
+  border-radius:6px;
+}
+
+.preview.place-right{ 
+  left:auto; 
+  right:0; 
+  transform:translate(0,-100%) scale(1); 
+}
+
+.preview.place-left{  
+  left:0; 
+  transform:translate(0,-100%) scale(1); 
+}
+
+.preview.place-below{ 
+  top:auto; 
+  bottom:-2.2vmin; 
+  transform:translate(-50%,0) scale(1); 
+}
+
+.sideBtn{
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%) scale(.96);
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.35);
+  box-shadow:0 0 8px rgba(255,255,255,0.05);
+  opacity:0;
+  z-index:4;
+  user-select:none;
+  transition:all .25s ease;
+  backdrop-filter:blur(3px);
+  pointer-events: none;   
+  transition: opacity .25s ease, transform .25s ease; 
+}
+
+.sideBtn:hover{
+  background:rgba(255,255,255,0.03);
+  border-color:rgba(255,255,255,0.2);
+  box-shadow:0 0 4px rgba(255,255,255,0.05) inset;
+  opacity:0.7;
+}
+.sideBtn:active{
+  transform:translateY(-50%) scale(0.94);
+  box-shadow:0 0 10px rgba(255,255,255,0.2);
+  opacity:1;
+}
+
+body.sphere-ready .sideBtn{
+  opacity: .85;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+  #btnUp{left:20%;}
+  #btnDown{right:20%;}
+  .sideBtn svg{
+    width:20px;
+    height:20px;
+    stroke:#fff;
+    stroke-width:2;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  .hint{
+    position:fixed;
+    right:10px;
+    bottom:10px;
+    text-align:center;
+    color:#fff;
+    opacity:.1;
+    font:12px/1.4 system-ui,Helvetica,Arial,sans-serif;
+    pointer-events:none;
+    user-select:none;
+  }
+
+  @keyframes flyIn{
+  0%{transform:translate(var(--sx),var(--sy)) scale(0);opacity:0;}
+  80%{opacity:1;}
+  100%{transform:translate(0,0) scale(1);opacity:1;}
+}
+
+.toggle-ui{
+  position: absolute; 
+  right: 50%; 
+  transform: translateX(50%);
+  bottom: 18px;
+  z-index: 5;
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 18px;
+  background-color: rgba(255,255,255,0.08);
+  backdrop-filter: blur(.5px);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  pointer-events: auto;
+}
+
+.btn{
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items:center;
+  cursor: pointer;
+}
+
+.icon.burger{
+  width: 18px;
+  height: 14px;
+  background: repeating-linear-gradient(
+     to bottom, #fff 0 2px, transparent 2px 6px
+  );
+  opacity:.9; 
+  transition: transform .25s ease, opacity .2s;
+}
+
+.icon.burger::before,
+.icon.burger::after{
+  content:""; 
+  position:absolute; 
+  left:0; 
+  right:0; 
+  top:50%;
+  height:2px; 
+  background:#fff; 
+  border-radius:2px; 
+  opacity:0;
+  transform-origin:50% 50%; 
+  transform: translateY(-1px) rotate(0deg);
+  transition: opacity .2s, transform .25s;
+}
+
+.btn:active .icon.burger{ transform: scale(.94); opacity:.75; }
+
+#navOverlay{ 
+  position: fixed; 
+  inset:0; 
+  z-index:900; 
+  background:rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(12px); 
+  backdrop-filter: blur(12px);
+  opacity:0; 
+  pointer-events:none; 
+  transition:opacity .28s ease;
+}
+
+#navMenu{ 
+  position: fixed; 
+  inset:0; 
+  display:grid; 
+  place-items:center;
+  z-index:1000; 
+  opacity:0; 
+  pointer-events:none; 
+  visibility:hidden;  
+  transform: translateY(8px) scale(.995);
+  transition: opacity .28s, transform .28s; 
+  isolation:isolate;
+}
+
+body:not(.nav-open) #navMenu .panel,
+body:not(.nav-open) #navMenu .panel *{
+  pointer-events:none !important;
+}
+body.nav-open #navMenu{
+  opacity:1; transform:none;
+  pointer-events:auto;
+  visibility:visible;
+}
+
+#navMenu, #navMenu * {
+  filter: none !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#navMenu .panel{
+  text-align: center; 
+  pointer-events: auto;
+}
+
+#navMenu .panel a{
+  display: block;
+  font-size: clamp(28px, 4.5vw, 48px);
+  letter-spacing: .02em;
+  color: #fff; 
+  text-decoration: none;
+  margin: .35em 0; 
+  opacity:.92;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#navMenu .panel a:hover{ opacity:1; transform: translateY(-1px); }
+
+body.nav-open #navOverlay{ opacity: 1; pointer-events: auto; }
+body.nav-open #navMenu{ opacity: 1; transform: none; pointer-events:none;}
+body.nav-open .toggle-ui{
+  opacity: 0;
+  filter: blur(2px);
+  pointer-events: none;
+  transition: opacity .2s ease, filter .2s ease;
+}
+
+body.nav-open #galaxy,
+body.nav-open .orbit-wrap,
+body.nav-open #dotword,
+body.nav-open #particles{
+  filter: blur(4px) brightness(.9);
+  transition: filter .25s ease;
+}
+
+body.nav-open .icon.burger{ background: transparent; }
+body.nav-open .icon.burger::before{ opacity:1; transform: translateY(-1px) rotate(45deg); }
+body.nav-open .icon.burger::after { opacity:1; transform: translateY(-1px) rotate(-45deg); }
+
+@media (pointer: coarse){
+  .btn{ width:56px;height:56px; }
+}
+
+
+#uiLayer { 
+  position: fixed; 
+  inset: 0; 
+  z-index: 800; 
+  pointer-events: none; 
+}
+
+#uiLayer .toggle-ui,
+#uiLayer #enterButton { pointer-events: auto; }
+
+#centerShield{ 
+  position: absolute; 
+  inset: 0; 
+  z-index: 4; 
+  pointer-events: auto; 
+  }
+
+#centerShield[hidden] { display: none !important; }
+
+#cursorLens{
+  position: fixed; 
+  width: 240px; 
+  height: 240px;
+  margin-left: -120px; 
+  margin-top: -120px; 
+  border-radius: 50%;
+  pointer-events: none; 
+  z-index: 12;
+  backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  -webkit-backdrop-filter: brightness(1.25) contrast(1.1) saturate(1.08) blur(0.5px);
+  background: radial-gradient(closest-side, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
+  opacity: .0; 
+  transition: opacity .25s ease;
+}
+
+/* === Left Rail（小方块导航）=== */
+.rail{
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 860;    
+  pointer-events: auto;
+}
+
+.rail .sq{
+  width: 14px;
+  height: 14px;
+  display: block;
+  background: rgba(255,255,255,.15);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset;
+  opacity: .55;
+  transition: opacity .2s ease, transform .2s ease, background .2s ease;
+  cursor: pointer;
+}
+
+.rail .sq:hover,
+.rail .sq:focus{ 
+  opacity: 1; 
+  background: rgba(255,255,255,.9);
+  transform: translateX(2px); 
+  outline: none;
+}
+
+.rail .sq::after{
+  content: attr(data-label);
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 12px/1.2 system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  color: rgba(255,255,255,.8);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.rail .sq:hover::after,
+.rail .sq:focus::after{
+  opacity: .95;
+  transform: translateY(-50%) translateX(2px);
+}
+
+/* 可选：标记当前页面那一格“常亮” */
+.rail .sq[aria-current="page"]{
+  opacity: 1;
+  background: #fff;
+}
+
+#previewBackdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);  
+  backdrop-filter: blur(12px); 
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;      
+  transition: opacity .25s ease;
+  z-index: 800;    
+}
+
+#previewBackdrop.show{
+  opacity: 1;
+  pointer-events: auto;   
+}
+
+#railPreview{
+  position: fixed;
+  left:50%; top:50%;
+  transform: translate(-50%, -50%);
+  width: 70vw; 
+  height: 70vh; 
+  border-radius:14px; 
+  overflow:hidden; 
+  opacity:0; 
+  pointer-events:none;
+  background: radial-gradient(120% 120% at 10% 0%, rgba(255,255,255,.06), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.14); 
+  backdrop-filter: blur(8px);
+  transition: opacity .22s ease, transform .22s ease; 
+  z-index:820; 
+}
+
+#railPreview.show{
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.02); 
+  pointer-events: auto; 
+}
+
+#railPreview .rp-media{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe-wrap{ position:absolute; inset:0; overflow:hidden; }
+
+.rp-iframe{
+  position:absolute; top:0; left:0;
+  width:1280px; height:800px;
+  transform-origin: 0 0;
+  border:0;
+  filter:saturate(1.02) brightness(.96);
+  transition: transform .28s ease, filter .28s ease;
+}
+
+.zoom-icon{
+  position:absolute; 
+  right:12px;
+  bottom:12px;
+  display:inline-flex; 
+  align-items:center; 
+  justify-content:center;
+  width:28px; height:28px; 
+  border-radius: 999px;
+  color: rgba(255,255,255,.75);
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(6px);
+  opacity: 0;           
+  transform: scale(.96);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease, color .2s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3; 
+}
+
+#railPreview.show .zoom-icon{
+  opacity: 1;
+  transform: scale(1);
+}
+
+.zoom-icon:hover{ background: rgba(255,255,255,.12); color:#fff; }
+
+@media (max-width: 900px){
+  #railPreview{ display:none; }
+}
+
+@media (pointer: fine){
+  body.content-start #cursorLens{ opacity: .9; } 
+}
+
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="galaxy"></div>
+  <div id="sphere">
+    <canvas id="sphereCanvas"></canvas>
+  </div>
+
+  <div id="dust"></div>
+  <div id="stars" class="focus"></div>
+  <div class="hint">Drag to rotate • Click to Explore </div>
+</div>
+
+<button id="btnUp" class="sideBtn" aria-label="Tilt Up" title="Tilt Up">
+  <svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>
+</button>
+<button id="btnDown" class="sideBtn" aria-label="Tilt Down" title="Tilt Down">
+  <svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg>
+</button>
+
+<div id="leftRail" class="rail">
+  <a href="./index.html"     class="sq" data-label="Home"
+     data-title="Home"
+     data-preview="./index.html" data-type="page"></a>
+
+  <a href="./cosmosv4.html"  class="sq" data-label="Cosmos"
+     data-title="Cosmos"
+     data-preview="./cosmosv4.html" data-type="page"></a>
+
+  <a href="./about.html"     class="sq" data-label="About"
+     data-title="About"
+     data-preview="./about.html" data-type="page"></a>
+
+  <a href="./join.html"      class="sq" data-label="Join"
+     data-title="Join"
+     data-preview="./join.html" data-type="page"></a>
+</div>
+
+<div id="previewBackdrop" aria-hidden="true"></div>
+
+<div id="railPreview" aria-hidden="true">
+  <div class="rp-media"></div>
+  <button class="zoom-icon" title="Open page" aria-label="Open page">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M8 3.5H4.5V8M16 3.5H19.5V8M8 20.5H4.5V16M16 20.5H19.5V16"/>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<div id="uiLayer">
+  <div aria-label="quick actions" class="toggle-ui" role="group">
+    <button aria-label="menu" class="btn left" id="menuBtn" type="button">
+     <span class="icon burger"></span>
+    </button>
+   </div>
+
+    <div id="centerShield" hidden></div>
+</div>
+
+<div id="cursorLens" aria-hidden="true"></div>
+
+<div id="navOverlay" aria-hidden="true"></div>
+<nav id="navMenu" aria-label="Main">
+  <div class="panel">
+    <a href="./index.html">Home</a>
+    <a href="./cosmosv4.html">Cosmos</a>
+    <a href="./about.html">About</a>
+    <a href="./join.html">Join</a>
+  </div>
+</nav>
+
+<script>
+const PREVIEWS = {
+  "VISUAL DESIGNER": { img: "https://freight.cargo.site/t/original/i/F2592486471647975073573406343246/Yifei_Luo-web-3.jpg", url: "https://luoooif.com/",  title: "Visual Designer" },
+  "ILLUSTRATOR":     { img: "https://picsum.photos/seed/il/800/500", url: "https://yoursite.com/il",  title: "Illustrator" },
+  "DIGITAL ARTIST":  { img: "https://picsum.photos/seed/da/800/500", url: "https://yoursite.com/da",  title: "Digital Artist" },
+  "PKM EXPERT":      { img: "https://picsum.photos/seed/pkm/800/500",url: "https://www.nebulapkm.com/", title: "PKM Expert" },
+  "DEVELOPER":       { img: "https://picsum.photos/seed/dev/800/500",url: "https://yoursite.com/dev", title: "Developer" },
+  "CONTENT CREATOR": { img: "https://picsum.photos/seed/cc/800/500", url: "https://yoursite.com/cc",  title: "Content Creator" },
+  "AI FOUNDER":      { img: "https://picsum.photos/seed/aif/800/500",url: "https://yoursite.com/aif", title: "AI Founder" }
+};
+
+const ROLES = ["VISUAL DESIGNER","ILLUSTRATOR","DIGITAL ARTIST","PKM EXPERT","DEVELOPER","CONTENT CREATOR","AI FOUNDER"];
+
+const TOTAL_TILES = 42, TILE_RADIUS = 38;
+let DUST_COUNT = 240;
+
+const DUST_MAG=20, MOUSE_DECAY=380, FOLLOW_LERP=0.12;
+const DRAG_INFLUENCE=0.06, DRAG_DAMPING=0.92;
+const WOBBLE_STEP=18, WOBBLE_LIMIT=70, WOBBLE_LERP=0.10;
+const WHEEL_DEG_PER_DELTA=0.05;
+const IDLE_AFTER=1000, IDLE_LERP_UP=0.06, IDLE_LERP_DOWN=0.10;
+let lastInteract=Date.now(), idleGain=0;
+
+const BOUNDS_PADDING = 18;   // 离屏安全留白(px)
+const BOUNCE_DAMP    = 0.68; // 反弹衰减(0~1，越小越“软”)
+const SPRING_BACK    = 0.12; // 弹簧回拉力度
+
+let mouseX=innerWidth/2, mouseY=innerHeight/2;
+window.addEventListener('pointermove', e=>{ mouseX=e.clientX; mouseY=e.clientY; lastInteract=Date.now(); });
+
+const sphere = document.getElementById('sphere');
+
+const canvas = document.getElementById('sphereCanvas');
+const ctx = canvas.getContext('2d', { alpha: true });
+
+let R, cameraZ, perspective;
+
+let DPR_DYNAMIC = 1;
+function resizeCanvas(){
+  const dpr = Math.max(1, DPR_DYNAMIC);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width  = Math.floor(rect.width  * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const s = Math.min(rect.width, rect.height);
+  R = s * 0.8;       
+  cameraZ = R * 2.6; 
+  perspective = R * 3.0;
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let DOT_COUNT = 800; 
+const TARGET_DOT_COUNT = 1800;
+const BASE_SIZE = 0.8; 
+
+const dots = [];
+function seedDots(n){
+  for (let i = 0; i < n; i++) {
+  let x, y, z;
+  do {
+    x = Math.random() * 2 - 1;
+    y = Math.random() * 2 - 1;
+    z = Math.random() * 2 - 1;
+  } while (x*x + y*y + z*z > 1);
+  const len = Math.sqrt(x*x + y*y + z*z);
+  x /= len; y /= len; z /= len;
+  
+  const isOuter = Math.random() < 0.45; // 45% 在外层
+  const t = Math.pow(Math.random(), 8);
+  let r = R * (1 - t * 0.9);
+  if (isOuter) {
+  r = R * (1.05 + Math.random() * 0.55); // 外层 1.05~1.6R
+  }
+
+const r0 = r;
+const ux = x, uy = y, uz = z;
+const driftPhase = Math.random();
+const driftSpeed = 0.06 + Math.random() * 0.08;
+
+dots.push({
+  x: ux * r0, y: uy * r0, z: uz * r0,
+  n: Math.random() * Math.PI * 2,
+  rNorm: r0 / R,
+  isOuter,
+  ux, uy, uz, r0,
+  driftPhase, driftSpeed
+});
+}
+}
+seedDots(DOT_COUNT);
+
+setTimeout(()=>{
+  const toAdd = TARGET_DOT_COUNT - DOT_COUNT;
+  const BATCH = 200;
+  let added = 0;
+  (function addBatch(){
+    const n = Math.min(BATCH, TARGET_DOT_COUNT - DOT_COUNT);
+    if (n <= 0) return;
+    seedDots(n);
+    DOT_COUNT += n;
+    added += n;
+    if (DOT_COUNT < TARGET_DOT_COUNT) requestAnimationFrame(addBatch);
+  })();
+}, 2000);
+
+const dustWrap=document.getElementById('dust'); const dust=[];
+
+for(let i=0;i<DUST_COUNT;i++){
+  const sp=document.createElement('div'); sp.className='speck';
+  const x=Math.random()*innerWidth, y=Math.random()*innerHeight;
+  sp.style.left=`${x}px`; sp.style.top=`${y}px`;
+
+  const inner=document.createElement('div'); inner.className='speck-in';
+  const size=0.15+Math.random()*0.25;
+  inner.style.width=`${size}vmin`; inner.style.height=`${size}vmin`;
+  const a=Math.random()*Math.PI*2, d=400+Math.random()*900;
+  inner.style.setProperty('--sx',`${Math.cos(a)*d}px`);
+  inner.style.setProperty('--sy',`${Math.sin(a)*d}px`);
+  inner.style.animationDelay=`${Math.random()*1.2}s`;
+
+  sp.appendChild(inner); dustWrap.appendChild(sp);
+
+  dust.push({
+    el:sp, x, y,
+    ax:(Math.random()*2-1)*10, ay:(Math.random()*2-1)*10,
+    phase:Math.random()*Math.PI*2, speed:0.0003*(0.6+Math.random()*0.8),
+    mx:0, my:0,
+    idlePhase:Math.random()*Math.PI*2, idleSpeed:0.00025*(0.6+Math.random()*0.8),
+    idleAx:6+Math.random()*8, idleAy:6+Math.random()*8
+  });
+}
+
+/* ========= Roles 星尘 ========= */
+const starsWrap=document.getElementById('stars'); 
+const stars=[];
+function getCenter(){
+  const rect = sphere.getBoundingClientRect();
+  return {
+    cx: rect.left + rect.width/2,
+    cy: rect.top  + rect.height/2
+  };
+}
+let {cx, cy} = getCenter();
+const BASE = Math.min(innerWidth, innerHeight);
+const R_MIN=BASE*0.10, R_MAX=BASE*0.38, R_MAX_OUT=BASE*0.45, MIN_GAP=BASE*0.05;
+
+const taken=[];
+function placeNonOverlap(){
+  for(let t=0;t<60;t++){
+    const th=Math.random()*Math.PI*2;
+    const r=R_MIN+Math.random()*(R_MAX_OUT-R_MIN);
+    const x=cx+Math.cos(th)*r, y=cy+Math.sin(th)*r;
+    let ok=true;
+    for(const p of taken){const dx=x-p.x,dy=y-p.y;if(dx*dx+dy*dy<MIN_GAP*MIN_GAP){ok=false;break;}}
+    if(ok){taken.push({x,y});return {x,y,r};}
+  }
+  const th=Math.random()*Math.PI*2, r=(R_MIN+R_MAX)/2;
+  return {x:cx+Math.cos(th)*r,y:cy+Math.sin(th)*r,r};
+}
+
+function hideAllPreviews(){
+  document.querySelectorAll('#stars .preview.show')
+    .forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('#stars .star.active')
+    .forEach(el => el.classList.remove('active'));
+}
+
+for(let i=0;i<ROLES.length;i++){
+  const pos=placeNonOverlap();
+  const rRatio=(pos.r-R_MIN)/(R_MAX_OUT-R_MIN);
+  
+  const size = 1.0; 
+  const glow = 10;   
+  const op   = 0.9;  
+
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.width  = `${size}vmin`;
+  star.style.height = `${size}vmin`;
+
+  const inner = document.createElement('div');
+  inner.className = 'star-in';
+  inner.classList.add('pulse');
+  inner.style.boxShadow = `0 0 ${glow}px rgba(255,255,255,${0.6 + rRatio*0.35})`;
+  inner.style.opacity   = op;
+
+  const a = Math.random()*Math.PI*2, d = 1600 + Math.random()*1200; 
+  inner.style.setProperty('--sx', `${Math.cos(a)*d}px`);
+  inner.style.setProperty('--sy', `${Math.sin(a)*d}px`);
+  inner.classList.add('pulse');
+
+  inner.style.animationDelay   = `${Math.random()*0.6 + 0.6}s`; 
+  inner.style.animationDuration= `${1.6 + Math.random()*0.6}s`;
+
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.textContent = ROLES[i];
+
+const pv = document.createElement('div');
+pv.className = 'preview';
+const info = PREVIEWS[ROLES[i]] || {};
+pv.innerHTML = `
+  <img src="${info.img || 'https://picsum.photos/seed/placeholder/800/500'}" alt="${info.title || ROLES[i]} preview">
+  <div class="meta">
+    <span>${info.title || ROLES[i]}</span>
+    ${info.url ? `<a href="${info.url}" target="_blank" rel="noopener">Visit</a>` : ''}
+  </div>
+`;
+
+star.append(inner, tag, pv);
+starsWrap.appendChild(star);
+
+let downX = 0, downY = 0, moved = false;
+
+inner.addEventListener('pointerdown', (e) => {
+  downX = e.clientX; 
+  downY = e.clientY; 
+  moved = false;
+  e.stopPropagation();    
+});
+
+inner.addEventListener('pointermove', (e) => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true; // 阈值防误触
+});
+
+inner.addEventListener('pointerup', (e) => {
+  e.stopPropagation();
+  if (moved) return;      
+  const role = ROLES[i];
+  window.location.href = `knowledge.html?role=${encodeURIComponent(role)}`;
+});
+
+pv.style.zIndex = '999'; tag.style.zIndex = '1';
+
+inner.addEventListener('pointerenter', ()=>{ 
+  hideAllPreviews();
+  star.classList.add('active');
+
+  pv.classList.remove('place-left','place-right','place-below');
+  const r = pv.getBoundingClientRect();
+  const s = star.getBoundingClientRect();
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const tooLeft  = s.left - r.width/2 < 8;
+  const tooRight = s.right + r.width/2 > W - 8;
+  const tooTop   = s.top - r.height - 12 < 8;
+  if (tooTop)      pv.classList.add('place-below');
+  else if (tooLeft)  pv.classList.add('place-left');
+  else if (tooRight) pv.classList.add('place-right');
+
+  pv.classList.add('show'); 
+});
+
+let hideTimeout;
+
+inner.addEventListener('pointerleave', ()=>{ 
+  hideTimeout = setTimeout(()=>{
+    pv.classList.remove('show');
+    star.classList.remove('active');   // ← 新增
+  }, 200);
+});
+
+pv.addEventListener('pointerenter', ()=>{ 
+  clearTimeout(hideTimeout); 
+  pv.classList.add('show'); 
+});
+
+pv.addEventListener('pointerleave', ()=>{ 
+  hideTimeout = setTimeout(()=>{
+    pv.classList.remove('show');
+    star.classList.remove('active');   // ← 新增
+  }, 200);
+});
+
+  const bb = star.getBoundingClientRect();
+  const halfR = Math.max(bb.width, bb.height) / 2;
+
+  stars.push({
+    el:star, inner, tag,
+    x:pos.x, y:pos.y, z:Math.random()*60-30, r:halfR,
+
+    ax:(Math.random()*2-1)*16, ay:(Math.random()*2-1)*16,
+    phase:Math.random()*Math.PI*2, speed:0.0009*(0.6+Math.random()*0.8),
+
+    dragVX:0, dragVY:0, dragX:0, dragY:0,
+    dragKx: (0.45 + Math.random()*0.9),
+    dragKy: (0.45 + Math.random()*0.9),
+    dragNoise: (Math.random()*2-1)*0.4,
+
+    wobbleX:0, wobbleXTarget:0,
+    wobbleY:0, wobbleYTarget:0,
+
+    idlePhase:Math.random()*Math.PI*2, idleSpeed:0.0003*(0.6+Math.random()*0.8),
+    idleAx:5+Math.random()*7, idleAy:5+Math.random()*7
+  });
+}
+
+document.addEventListener('pointermove', (e)=>{
+  const hit = e.target.closest('.star-in') || e.target.closest('.preview');
+  if(!hit) hideAllPreviews();
+});
+
+/* ========= 交互：拖拽 / 滚轮 / 按钮 / 键盘 ========= */
+let ry=0, rx=-10, vy=0.02, vx=0;
+let dragging=false, lastX=0, lastY=0;
+const wrap=document.getElementById('wrap');
+
+wrap.addEventListener('pointerdown', e=>{
+  dragging=true; lastX=e.clientX; lastY=e.clientY;
+  wrap.setPointerCapture(e.pointerId);
+  lastInteract=Date.now();
+});
+wrap.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  lastInteract=Date.now();
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+
+  // 球体旋转速度
+  vy = dx*0.05; vx = -dy*0.05;
+
+  // 逐颗星尘：把拖拽位移映射为个体惯性速度（方向一致、强度不同、带轻微噪声）
+  for(const s of stars){
+    const kx=s.dragKx, ky=s.dragKy, n=s.dragNoise;
+    s.dragVX += (dx*kx + dy*n) * DRAG_INFLUENCE;
+    s.dragVY += (dy*ky - dx*n) * DRAG_INFLUENCE;
+  }
+});
+
+wrap.addEventListener('pointerup', ()=>{dragging=false; lastInteract=Date.now();});
+wrap.addEventListener('pointerleave', ()=>{dragging=false;});
+
+function applyTilt(deltaY){
+  lastInteract=Date.now();
+  rx -= deltaY * WHEEL_DEG_PER_DELTA; rx = Math.max(-80, Math.min(80, rx));
+  for(const s of stars){
+    const sign = (deltaY>0?1:-1);
+    s.wobbleYTarget += sign * (WOBBLE_STEP * (0.6 + Math.random()*0.9));
+    s.wobbleXTarget += sign * (WOBBLE_STEP * (Math.random()*0.5 - 0.25));
+    s.wobbleYTarget = Math.max(-WOBBLE_LIMIT, Math.min(WOBBLE_LIMIT, s.wobbleYTarget));
+    s.wobbleXTarget = Math.max(-WOBBLE_LIMIT*0.6, Math.min(WOBBLE_LIMIT*0.6, s.wobbleXTarget));
+  }
+}
+window.addEventListener('wheel', (e)=>applyTilt(e.deltaY), {passive:true});
+document.getElementById('btnUp').addEventListener('click', ()=>applyTilt(-120));
+document.getElementById('btnDown').addEventListener('click', ()=>applyTilt(120));
+window.addEventListener('keydown', (e)=>{
+  if(e.key==="ArrowUp")   applyTilt(-120);
+  if(e.key==="ArrowDown") applyTilt(120);
+});
+
+/* ========= 渲染循环（合并版） ========= */
+let running = true;
+document.addEventListener('visibilitychange', ()=>{
+  running = !document.hidden;
+  if (running) requestAnimationFrame(render);
+});
+
+function render () {
+  if (!running) return;
+
+  // —— 旋转与惯性 ——
+  ry += vy; rx += vx; vx *= 0.96; vy *= 0.96;
+  const rxRad = rx * Math.PI / 180;
+  const ryRad = ry * Math.PI / 180;
+  const cxr = Math.cos(rxRad), sxr = Math.sin(rxRad);
+  const cyr = Math.cos(ryRad), syr = Math.sin(ryRad);
+
+  const rect = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  // 以画布中心为原点（后面所有绘制都在中心坐标系内）
+  ctx.save();
+  ctx.translate(rect.width / 2, rect.height / 2);
+
+  // 内发光（球心柔亮）
+  let grad = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.90);
+  grad.addColorStop(0.00, "rgba(255,255,255,0.15)");
+  grad.addColorStop(0.35, "rgba(150,160,190,0.08)");
+  grad.addColorStop(1.00, "rgba(0,0,0,0.00)");
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.02, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 外阴影（边缘压暗，增强球形体积）
+  grad = ctx.createRadialGradient(0, 0, R * 0.60, 0, 0, R * 1.05);
+  grad.addColorStop(0.00, "rgba(0,0,0,0.00)");
+  grad.addColorStop(0.75, "rgba(0,0,0,0.65)");
+  grad.addColorStop(1.00, "rgba(0,0,0,0.92)");
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 回到正常叠加
+  ctx.globalCompositeOperation = "source-over";
+
+  // === 粒子绘制（体积 + 透视 + 轻微流动）===
+  const t = performance.now() * 0.001;
+for (const d of dots) {
+  // 轻微流动（不破坏原分布）
+  let nx = d.x + Math.sin(d.n + t * 0.30) * 2.0;   // ← let
+  let ny = d.y + Math.cos(d.n + t * 0.27) * 2.0;   // ← let
+  let nz = d.z + Math.sin(d.n + t * 0.24) * 2.0;   // ← let
+
+  const prog = (t * d.driftSpeed + d.driftPhase) % 1;
+  const OUTER_MAX = R * 0.25;
+  const INNER_MAX = R * 0.06;
+  const radialOut = (d.isOuter ? OUTER_MAX : INNER_MAX) * prog;
+  nx += d.ux * radialOut;
+  ny += d.uy * radialOut;
+  nz += d.uz * radialOut; 
+
+  // 外层轻微漂浮（可选）
+  if (d.isOuter) {
+    const wobble = 6.0;
+    nx += Math.sin(d.n + t * 0.4) * wobble * (d.rNorm - 1.0);
+    ny += Math.cos(d.n + t * 0.5) * wobble * (d.rNorm - 1.0);
+  }
+
+  // 绕 X 旋转
+  const y1 = cxr * ny - sxr * nz;
+  const z1 = sxr * ny + cxr * nz;
+  const x1 = nx;
+
+  // 再绕 Y 旋转
+  const x2 = cyr * x1 - syr * z1;
+  const z2 = syr * x1 + cyr * z1 + cameraZ;
+
+    // 透视投影
+    const scale  = perspective / (perspective + z2);
+    const sx2    = x2 * scale;
+    const sy2    = y1 * scale;
+
+    // 深度（0~1）：靠前更大更亮
+    const depth    = 1 - (z2 - cameraZ + R) / (R * 2);
+    const edgeGlow = Math.pow(d.rNorm ?? (Math.sqrt(d.x*d.x + d.y*d.y + d.z*d.z) / R), 4.0);
+
+    // 点尺寸与亮度（外壳更亮，中心更暗）
+    // 外层粒子随半径变暗
+    let outerFade = 1.0;
+     if (d.isOuter) {
+     outerFade = Math.max(0.25, 1.0 - (d.rNorm - 1.0) * 1.8); 
+    }
+
+    const radius = BASE_SIZE * (0.45 + depth * 0.90) * (d.isOuter ? 0.5 : 1.0);
+    const alpha  = Math.min(1, 0.05 + depth * 0.60 + edgeGlow * 0.70) * outerFade;
+
+    const flick  = 0.92 + 0.08 * Math.sin(t * 1.05 + d.n);
+
+    ctx.globalAlpha = alpha * flick;
+    ctx.beginPath();
+    ctx.arc(sx2, sy2, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fill();
+  }
+
+  // 结束中心坐标系
+  ctx.restore();
+
+  const now = Date.now();
+  const target = (now - lastInteract > IDLE_AFTER) ? 1 : 0;
+  idleGain += (target - idleGain) * (target > idleGain ? IDLE_LERP_UP : IDLE_LERP_DOWN);
+  const STAR_IDLE_BASE = 0.45, STAR_IDLE_BOOST = 0.75;
+  const DUST_IDLE_BASE = 0.50, DUST_IDLE_BOOST = 0.90;
+
+  /* —— Roles 星尘（自漂 + 拖拽惯性 + 轻晃 + 软边界） —— */
+  for(const s of stars){
+    s.phase += s.speed;
+    const fx = 0, fy = 0;
+
+    s.dragVX *= DRAG_DAMPING; s.dragVY *= DRAG_DAMPING;
+    s.dragX  += s.dragVX;     s.dragY  += s.dragVY;
+
+    s.wobbleX += (s.wobbleXTarget - s.wobbleX) * WOBBLE_LERP;
+    s.wobbleY += (s.wobbleYTarget - s.wobbleY) * WOBBLE_LERP;
+
+    s.idlePhase += s.idleSpeed;
+    const amp = STAR_IDLE_BASE + STAR_IDLE_BOOST * idleGain;
+    const ix = Math.sin(s.idlePhase) * s.idleAx * amp;
+    const iy = Math.cos(s.idlePhase) * s.idleAy * amp;
+
+    let nx = s.x + fx + s.dragX + s.wobbleX + ix;
+    let ny = s.y + fy + s.dragY + s.wobbleY + iy;
+
+    const minX = BOUNDS_PADDING + s.r;
+    const maxX = innerWidth  - (BOUNDS_PADDING + s.r);
+    const minY = BOUNDS_PADDING + s.r;
+    const maxY = innerHeight - (BOUNDS_PADDING + s.r);
+
+    if (nx < minX){ const pen=minX-nx; s.dragVX=Math.abs(s.dragVX)*BOUNCE_DAMP; s.wobbleXTarget*=-0.5; s.dragX += pen*SPRING_BACK; nx=minX; }
+    else if (nx > maxX){ const pen=nx-maxX; s.dragVX=-Math.abs(s.dragVX)*BOUNCE_DAMP; s.wobbleXTarget*=-0.5; s.dragX -= pen*SPRING_BACK; nx=maxX; }
+
+    if (ny < minY){ const pen=minY-ny; s.dragVY=Math.abs(s.dragVY)*BOUNCE_DAMP; s.wobbleYTarget*=-0.5; s.dragY += pen*SPRING_BACK; ny=minY; }
+    else if (ny > maxY){ const pen=ny-maxY; s.dragVY=-Math.abs(s.dragVY)*BOUNCE_DAMP; s.wobbleYTarget*=-0.5; s.dragY -= pen*SPRING_BACK; ny=maxY; }
+
+    s.el.style.transform = `translate3d(${nx}px, ${ny}px, ${s.z}px)`;
+  }
+
+  /* —— 装饰微尘（轻量跟随 + 闲置增强） —— */
+  for(const d of dust){
+    d.phase += d.speed;
+    const fx = Math.sin(d.phase) * d.ax;
+    const fy = Math.cos(d.phase) * d.ay;
+
+    const dx = mouseX - d.x, dy = mouseY - d.y;
+    const dist = Math.hypot(dx, dy) + 1e-6;
+    const falloff = Math.exp(-dist / MOUSE_DECAY);
+    const tmx = (dx / dist) * DUST_MAG * falloff;
+    const tmy = (dy / dist) * DUST_MAG * falloff;
+
+    d.mx += (tmx - d.mx) * (FOLLOW_LERP * 0.8);
+    d.my += (tmy - d.my) * (FOLLOW_LERP * 0.8);
+
+    d.idlePhase += d.idleSpeed;
+    const damp = DUST_IDLE_BASE + DUST_IDLE_BOOST * idleGain;
+    const ix = Math.sin(d.idlePhase) * d.idleAx * damp;
+    const iy = Math.cos(d.idlePhase) * d.idleAy * damp;
+
+    d.el.style.transform = `translate3d(${d.x + fx + d.mx + ix}px, ${d.y + fy + d.my + iy}px, 0)`;
+  }
+
+  requestAnimationFrame(render);
+}
+
+window.addEventListener('load', ()=>{
+  sphere.classList.add('formed');
+  const onSphereIn = (e)=>{
+  if (e.target !== sphere) return;
+  if (e.propertyName === 'opacity' || e.propertyName === 'transform') {
+    document.body.classList.add('sphere-ready');
+    sphere.removeEventListener('transitionend', onSphereIn);
+  }
+};
+
+sphere.addEventListener('transitionend', onSphereIn);
+  ({cx, cy} = getCenter());
+
+  setTimeout(()=> requestAnimationFrame(render), 1500);
+
+  setTimeout(()=>{
+    DPR_DYNAMIC = (window.devicePixelRatio || 1);
+    resizeCanvas(); 
+  }, 2000);
+
+  document.getElementById('stars').classList.add('focus');
+});
+
+window.addEventListener('resize', ()=>{
+  for(const s of stars){
+    const bb = s.el.getBoundingClientRect();
+    s.r = Math.max(bb.width, bb.height) / 2;
+
+    const minX = BOUNDS_PADDING + s.r;
+    const maxX = innerWidth  - (BOUNDS_PADDING + s.r);
+    const minY = BOUNDS_PADDING + s.r;
+    const maxY = innerHeight - (BOUNDS_PADDING + s.r);
+
+    s.dragX = Math.min(Math.max(s.dragX, minX - s.x), maxX - s.x);
+    s.dragY = Math.min(Math.max(s.dragY, minY - s.y), maxY - s.y);
+  }
+});
+
+(() => {
+  const btn = document.getElementById('menuBtn');
+  const overlay = document.getElementById('navOverlay');
+  const nav = document.getElementById('navMenu');
+
+  function openNav(){
+    document.body.classList.add('nav-open');
+    nav?.removeAttribute('inert');
+    nav?.setAttribute('aria-hidden','false');
+  }
+  function closeNav(){
+    document.body.classList.remove('nav-open');
+    nav?.setAttribute('inert','');
+    nav?.setAttribute('aria-hidden','true');
+  }
+  function toggleNav(){
+    document.body.classList.contains('nav-open') ? closeNav() : openNav();
+  }
+
+  btn?.addEventListener('click', toggleNav);
+  overlay?.addEventListener('click', closeNav);  
+  window.addEventListener('keydown', e => { if(e.key==='Escape') closeNav(); });
+})();
+</script>
+<script>
+  (function(){
+    const rail     = document.getElementById('leftRail');
+    const card     = document.getElementById('railPreview');
+    const mediaBox = card?.querySelector('.rp-media');
+    const zoomBtn  = card?.querySelector('.zoom-icon');
+    const backdrop = document.getElementById('previewBackdrop'); 
+    if(!rail || !card || !mediaBox) return;
+  
+    let CARD_W = window.innerWidth * 0.7;   // 对应 width:70vw
+    let CARD_H = window.innerHeight * 0.7;  // 对应 height:70vh
+
+    window.addEventListener('resize', ()=>{
+     CARD_W = window.innerWidth * 0.7;
+     CARD_H = window.innerHeight * 0.7;
+    });
+
+    let hideTimer = 0;
+  
+    function buildIframe(src, opts={}){
+      const wrap = document.createElement('div');
+      wrap.className = 'rp-iframe-wrap';
+  
+      const ifr = document.createElement('iframe');
+      ifr.className = 'rp-iframe';
+      ifr.src = src;
+      ifr.setAttribute('tabindex','-1');
+      ifr.setAttribute('aria-hidden','true');
+      ifr.setAttribute('loading','lazy');
+      wrap.appendChild(ifr);
+  
+      const PAGE_W = +opts.pageW || 1280;
+      const PAGE_H = +opts.pageH || 800;
+  
+      const scaleCover = Math.max(CARD_W / PAGE_W, CARD_H / PAGE_H);
+      const baseScale  = opts.baseScale  || scaleCover * 0.98;
+      const hoverScale = opts.hoverScale || baseScale * 1.12;
+  
+      function centerOffset(scale){
+        const needX = Math.max(0, (PAGE_W - CARD_W / scale) / 2);
+        const needY = Math.max(0, (PAGE_H - CARD_H / scale) / 2);
+        return {x: needX, y: needY};
+      }
+      let focusX = (opts.focusX != null) ? +opts.focusX : centerOffset(baseScale).x;
+      let focusY = (opts.focusY != null) ? +opts.focusY : centerOffset(baseScale).y;
+  
+      function apply(scale){
+        if (opts.focusX == null || opts.focusY == null){
+          const c = centerOffset(scale);
+          if (opts.focusX == null) focusX = c.x;
+          if (opts.focusY == null) focusY = c.y;
+        }
+        ifr.style.transform = `translate(${-focusX}px, ${-focusY}px) scale(${scale})`;
+      }
+      apply(baseScale);
+  
+      // 预览显示/隐藏时，轻微放大/还原
+      const mo = new MutationObserver(()=>{
+        const show = card.classList.contains('show');
+        apply(show ? hoverScale : baseScale);
+      });
+      mo.observe(card, {attributes:true, attributeFilter:['class']});
+  
+      return wrap;
+    }
+  
+    function showPreview(el){
+      clearTimeout(hideTimer);
+  
+      const src = el.getAttribute('data-preview');
+      const typ = (el.getAttribute('data-type')||'').toLowerCase();
+  
+      // ✅ 关键：生成跳转目标（优先 href，其次 data-preview）
+      card.dataset.target = el.getAttribute('href') || src || '';
+  
+      mediaBox.innerHTML = '';
+      if (typ === 'page' || typ === 'iframe'){
+        const focusAttr = el.getAttribute('data-focus'); // "x,y" 可选
+        const opts = {};
+        if (focusAttr){
+          const [fx, fy] = focusAttr.split(',').map(n=>parseFloat(n)||0);
+          opts.focusX = fx; opts.focusY = fy;
+        }
+        mediaBox.appendChild(buildIframe(src, opts));
+      } else if (typ === 'video' || /\.mp4$|\.webm$/i.test(src||'')){
+        const v = document.createElement('video');
+        v.src = src; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+        mediaBox.appendChild(v);
+      } else if (src){
+        const img = document.createElement('img');
+        img.src = src; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover';
+        mediaBox.appendChild(img);
+      }
+  
+      card.classList.add('show');
+      card.setAttribute('aria-hidden','false');
+      if (backdrop){ backdrop.classList.add('show'); backdrop.setAttribute('aria-hidden','false'); }
+    }
+  
+    function hidePreview(){
+      hideTimer = setTimeout(()=>{
+        card.classList.remove('show');
+        card.setAttribute('aria-hidden','true');
+        mediaBox.innerHTML = '';
+        if (backdrop){ backdrop.classList.remove('show'); backdrop.setAttribute('aria-hidden','true'); }
+      }, 80);
+    }
+  
+    // 事件
+    rail.querySelectorAll('.sq').forEach(sq=>{
+      sq.addEventListener('mouseenter', ()=>showPreview(sq));
+      sq.addEventListener('focus',     ()=>showPreview(sq));
+      sq.addEventListener('mouseleave', hidePreview);
+      sq.addEventListener('blur',      hidePreview);
+    });
+    card.addEventListener('mouseenter', ()=>clearTimeout(hideTimer));
+    card.addEventListener('mouseleave', hidePreview);
+    if (backdrop) backdrop.addEventListener('click', hidePreview);
+  
+    // ✅ zoom 图标：点击直接跳转到 dataset.target
+    if (zoomBtn){
+      zoomBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const url = card.dataset.target || '';
+        if (url) window.location.href = url;  // 新标签：window.open(url,'_blank')
+      });
+    }
+  })();
+
+  (() => {
+  const rail = document.getElementById('leftRail') || document.querySelector('.rail');
+  if (!rail) return;
+
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+  rail.querySelectorAll('.sq').forEach(a => {
+    const href = (a.getAttribute('href') || a.dataset.preview || '').split('/').pop().toLowerCase();
+    const isHere = href === here;
+
+    a.classList.toggle('active', isHere);
+    if (isHere) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+})();
+  </script>
+  
+</body>
+</html>

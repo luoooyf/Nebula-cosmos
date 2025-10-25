@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Knowledge system</title>
+<style>
+  :root{
+    --enter-dur: .8s;  
+    --enter-ease: cubic-bezier(.25,.8,.25,1);
+    --stagger-a: .04s; 
+    --stagger-b: .10s; 
+    --stagger-c: .14s; 
+  }
+
+  body{
+    margin:0; 
+    height:100vh; 
+    background: #000; 
+    color:#fff; 
+    font-family: Arial, Helvetica, sans-serif;
+    opacity: 0;   
+    transform: scale(1.02);
+    transition: opacity var(--enter-dur) var(--enter-ease), transform var(--enter-dur) var(--enter-ease);
+  }
+  body.fade-in{ opacity:1; transform: scale(1); }
+  body.fade-out{ opacity:0; transform: scale(0.97); }
+
+
+  .frame{ 
+    position: fixed; 
+    padding:6px; 
+    top: 0.2rem; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    padding: 4px; 
+    z-index: 100; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+  }
+
+  .toggle-wrap{ 
+    position: relative; 
+    padding: 0.2rem; 
+  }
+
+  .toggle-wrap .corner{ 
+    position: absolute; 
+    width:4px; 
+    height:4px; 
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgb(255, 255, 255);
+    box-shadow: 0 10px 40px rgba(0,0,0,.35) inset; 
+  }
+
+  .toggle-wrap .tl{left:0; top:0; border-right:none; border-bottom:none;}
+  .toggle-wrap .tr{right:0; top:0; border-left:none; border-bottom:none;}
+  .toggle-wrap .bl{left:0; bottom:0; border-right:none; border-top:none;}
+  .toggle-wrap .br{right:0; bottom:0; border-left:none; border-top:none;}
+  
+  .toggle{ 
+    display:flex; 
+    align-items:center; 
+    gap:5px; }
+
+  .btn{ 
+    background:#1f1f1f; 
+    border:none; 
+    padding:0; 
+    cursor:pointer; 
+    transition: width 0.45s var(--enter-ease), height 0.45s var(--enter-ease), background-color 0.35s ease-in-out, opacity 0.3s ease; }
+  
+    .btn.active { 
+    background:#fff; 
+    transform: scale(1.05); 
+  }
+
+  .big { width:35px; height:20px; }
+  .mini{ width:20px; height:20px; }
+  .active { background:#fff; }
+  .mode-label{ 
+    margin-top: 6px; 
+    font-size: 10px; 
+    letter-spacing: 0.05em; 
+    transform: none; 
+  }
+
+  .left-rail{ 
+    position:fixed; 
+    left: 1.2rem; 
+    top:50%; 
+    transform: translate(-6px,-50%); 
+    display:flex; 
+    flex-direction:column; 
+    gap:8px; 
+    margin: 0; 
+    padding: 0; list-style: none; opacity:0; }
+  .rail-item{ 
+    display:flex; 
+    align-items:center; 
+    gap:16px; 
+    cursor:pointer; 
+    user-select:none; 
+    outline:none; 
+    background: transparent !important; 
+  }
+
+  .rail-swatch{ 
+    width:20px; 
+    height:12px; 
+    flex: 0 0 auto; 
+    display: block; 
+    background:#2a2a2a; 
+    transition: background-color 0.4s ease-in-out, transform 0.3s ease, width 0.4s var(--enter-ease); 
+  }
+
+  .rail-item:hover .rail-swatch{ 
+    transform:translateY(-1px); 
+  }
+
+  .rail-item:active .rail-swatch{ 
+    transform:translateY(0); 
+  }
+
+  .rail-item.active .rail-swatch { background:#fff;}
+  .rail-label{ font-size:10px; letter-spacing:.05em; opacity:0; transform:translateX(-8px); transition: opacity 0.45s ease, transform 0.45s ease; white-space:nowrap; background: transparent !important; }
+  .rail-item.active .rail-label { opacity: 1; transform: translateX(0); }
+  .rail-item:hover:not(.active) .rail-label{ opacity: .4; transform: translateX(0); }
+
+  .exit-hint{ position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); font-size: 10px; letter-spacing: 0.08em; color: #aaa; opacity: 0.5; transition: opacity 0.3s ease; pointer-events: none; }
+  .exit-hint:hover{ opacity: 1; }
+
+  .arrow-btn{ position: fixed; right: 2rem; top: 50%; transform: translateY(-50%); width:46px; height:46px; border-radius:50%; display:grid;place-items:center; color:#fff; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.35); box-shadow:0 0 8px rgba(255,255,255,0.05); opacity:0.85; z-index:4; user-select:none; transition:all .25s ease; backdrop-filter:blur(3px); }
+  .arrow-btn:hover{ background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.2); box-shadow:0 0 4px rgba(255,255,255,0.05) inset; opacity:0.7; }
+
+  @media (max-width: 640px){ .rail-label{ display:none; } .left-rail{ left:1rem; top:4rem; } .rail-swatch{ width:72px; height:34px; } }
+
+  .safe-stage{ 
+    position: fixed; 
+    left: 50%; 
+    top: 50%; 
+    transform: translate(-50%,-50%) scale(.985); 
+    width: min(85vw); 
+    height: min(84vh); 
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 10px 40px rgba(0,0,0,.35) inset; 
+    pointer-events: auto;
+    z-index: 1; 
+    opacity:0; 
+  }
+
+  .stage{ 
+    width:100%; 
+    height:100%; 
+    display:block; 
+  }
+
+  svg{ background: transparent }
+  .link{ stroke:#dcdcdc; stroke-opacity:.65; stroke-width:1.2; stroke-linecap:round; stroke-dasharray:0 9; }
+  .link.dim{ stroke-opacity:.15 }
+  .link.focus{ stroke-opacity:1 }
+  .node{ transition: opacity .2s ease }
+  .node circle{ r:3; fill:#fff }
+  .node.dim circle{ opacity:.18 }
+  .node text{ font-size:12px; fill:#d0d0d0; dominant-baseline:middle; transform:translate(8px,0); }
+  .node.dim text{ opacity:.18 }
+  .node.focus text{ opacity:1 }
+  .center-label{ font-size:12px; fill:#fff; text-anchor:middle; dominant-baseline:middle; }
+
+  body.has-enter .frame{ opacity:1; transform: translate(-50%, 0); transition: transform var(--enter-dur) var(--enter-ease) var(--stagger-a), opacity var(--enter-dur) var(--enter-ease) var(--stagger-a); }
+  .frame{ opacity:0; transform: translate(-50%, -8px); }
+
+  body.has-enter .left-rail{ opacity:1; transform: translate(-0px,-50%); transition: transform var(--enter-dur) var(--enter-ease) var(--stagger-b), opacity var(--enter-dur) var(--enter-ease) var(--stagger-b); }
+
+  body.has-enter .safe-stage{ opacity:1; transform: translate(-50%,-50%) scale(1); transition: transform var(--enter-dur) var(--enter-ease) var(--stagger-c), opacity var(--enter-dur) var(--enter-ease) var(--stagger-c); }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="toggle-wrap">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="toggle" aria-label="Mode selector" role="group">
+        <button id="btn-beginner" class="btn big active" aria-pressed="true" aria-label="Beginner"></button>
+        <button id="btn-pro" class="btn mini" aria-pressed="false" aria-label="Professional"></button>
+      </div>
+    </div>
+    <div id="label" class="mode-label">BEGINNER</div>
+  </div>
+
+  <div class="role-stack">
+    <ul id="roleList" class="role-list"></ul>
+  </div>
+
+  <ul class="left-rail" id="leftRail" aria-label="Roles">
+    <li class="rail-item active"  tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">PKM EXPERT</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">VISUAL DESIGNER</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">AI FOUNDER</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">DIGITAL ARTIST</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">DEVELOPER</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">ILLUSTRATOR</div>
+    </li>
+    <li class="rail-item" tabindex="0">
+      <div class="rail-swatch" aria-hidden="true"></div>
+      <div class="rail-label">CONTENT CREATOR</div>
+    </li>
+  </ul>
+
+  <div class="exit-hint">press ESC or click blank space to exit the mode</div>
+
+  <a class="arrow-btn" href="#" target="_blank" rel="noopener" aria-label="Open personal site">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="5" y1="12" x2="19" y2="12"/>
+      <polyline points="12 5 19 12 12 19"/>
+    </svg>
+  </a>
+
+  <div class="safe-stage" id="safeStage" aria-label="Knowledge canvas">
+    <svg id="cosmos" class="stage" viewBox="0 0 1200 700"></svg>
+  </div>
+
+<script>
+  /* -------------------- 顶部模式切换 -------------------- */
+  const btnBeg = document.getElementById('btn-beginner');
+  const btnPro  = document.getElementById('btn-pro');
+  const label   = document.getElementById('label');
+  let currentMode = 'beg'; // 'beg' or 'pro'
+
+  function setBeginner(){
+    btnBeg.classList.add('big','active');
+    btnBeg.classList.remove('mini');
+    btnBeg.setAttribute('aria-pressed','true');
+
+    btnPro.classList.add('mini');
+    btnPro.classList.remove('big','active');
+    btnPro.setAttribute('aria-pressed','false');
+
+    label.textContent = 'BEGINNER';
+    currentMode = 'beg';
+    applyMode();
+  }
+  function setPro(){
+    btnBeg.classList.add('mini');
+    btnBeg.classList.remove('big','active');
+    btnBeg.setAttribute('aria-pressed','false');
+
+    btnPro.classList.add('big','active');
+    btnPro.classList.remove('mini');
+    btnPro.setAttribute('aria-pressed','true');
+
+    label.textContent = 'PROFESSIONAL';
+    currentMode = 'pro';
+    applyMode();
+  }
+  btnBeg.addEventListener('click', setBeginner);
+  btnPro.addEventListener('click', setPro);
+  document.querySelector('.toggle').tabIndex = 0;
+  document.querySelector('.toggle').addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowLeft')  setBeginner();
+    if(e.key === 'ArrowRight') setPro();
+  });
+
+  /* -------------------- 左侧角色导航 -------------------- */
+  const rail = document.getElementById('leftRail');
+  rail.addEventListener('click', e=>{
+    const item = e.target.closest('.rail-item');
+    if(!item) return;
+    activate(item);
+  });
+  rail.addEventListener('keydown', e=>{
+    const items = Array.from(rail.querySelectorAll('.rail-item'));
+    const i = items.indexOf(document.activeElement);
+    if(i < 0) return;
+    if(e.key === 'ArrowDown' && i < items.length-1){ activate(items[i+1]); items[i+1].focus(); e.preventDefault(); }
+    if(e.key === 'ArrowUp' && i > 0){ activate(items[i-1]); items[i-1].focus(); e.preventDefault(); }
+    if(e.key === 'Enter' || e.key === ' '){ activate(items[i]); e.preventDefault(); }
+  });
+  function activate(item) {
+    rail.querySelectorAll('.rail-item.active').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    rail.querySelectorAll('.rail-label').forEach(lbl => { lbl.style.transition = ''; lbl.style.opacity = ''; lbl.style.transform = ''; });
+    const lbl = item.querySelector('.rail-label');
+    lbl.style.transition = 'none';
+    lbl.style.opacity    = '0';
+    lbl.style.transform  = 'translateX(-20px)';
+    void lbl.offsetWidth;
+    lbl.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+    lbl.style.opacity    = '1';
+    lbl.style.transform  = 'translateX(0)';
+    currentRole = lbl.textContent.trim();
+    render(currentRole);
+    updateArrowLink(currentRole);
+  }
+
+  /* -------------------- 角色数据（先定义，再使用！） -------------------- */
+  const DATASETS = {
+    "PKM EXPERT": {
+      center:"MY\nKNOWLEDGE\nCOSMOS",
+      skills: [
+        {id:"a", x:220, y:180, label:"ADOBE CREATIVE", level:"pro"},
+        {id:"b", x:420, y:210, label:"FIGMA",           level:"beg"},
+        {id:"c", x:760, y:200, label:"FIGMA",           level:"pro"},
+        {id:"d", x:980, y:360, label:"ADOBE CREATIVE",  level:"beg"},
+        {id:"e", x:360, y:490, label:"ADOBE CREATIVE",  level:"pro"},
+        {id:"f", x:1030,y:580, label:"FIGMA",           level:"beg"},
+        {id:"g", x:560, y:600, label:"DESIGN THINKING", level:"pro"},
+        {id:"h", x:930, y:470, label:"ADOBE CREATIVE",  level:"beg"},
+        {id:"i", x:700, y:330, label:"ADOBE CREATIVE",  level:"beg"},
+        {id:"j", x:420, y:350, label:"ADOBE CREATIVE",  level:"beg"}
+      ],
+      links: [
+        ["a","b"],["b","i"],["i","c"],["c","d"],["d","h"],
+        ["h","f"],["f","g"],["g","e"],["e","j"],["j","a"],
+        ["b","j"],["i","h"],["c","f"]
+      ]
+    },
+    "VISUAL DESIGNER": {
+      center:"VISUAL\nDESIGN\nGRAPH",
+      skills: [
+        {id:"v1", x:240, y:260, label:"COLOR THEORY", level:"beg"},
+        {id:"v2", x:360, y:160, label:"TYPOGRAPHY", level:"pro"},
+        {id:"v3", x:560, y:100, label:"GRID SYSTEM", level:"beg"},
+        {id:"v4", x:880, y:190, label:"INTERACTION", level:"pro"},
+        {id:"v5", x:980, y:420, label:"MOTION", level:"pro"},
+        {id:"v6", x:700, y:560, label:"BRANDING", level:"beg"},
+        {id:"v7", x:340, y:520, label:"ILLUSTRATION", level:"beg"}
+      ],
+      links: [
+        ["center","v1"],["center","v2"],["center","v3"],["center","v4"],
+        ["center","v5"],["center","v6"],["center","v7"]
+      ]
+    }
+  };
+
+  /* -------------------- 站外链接映射 -------------------- */
+  const siteMap = {
+    "PKM EXPERT": "https://www.nebulapkm.com/",
+    "VISUAL DESIGNER": "https://luoooif.com/",
+    "AI FOUNDER": "https://aifoundersite.example/",
+    "DIGITAL ARTIST": "https://digitalartistsite.example/",
+    "DEVELOPER": "https://developersite.example/",
+    "ILLUSTRATOR": "https://illustratorsite.example/",
+    "CONTENT CREATOR": "https://contentsite.example/"
+  };
+
+  const arrowBtn = document.querySelector('.arrow-btn');
+  function initArrowFromActive(){
+    const active = document.querySelector('#leftRail .rail-item.active');
+    const name = active ? active.querySelector('.rail-label').textContent.trim() : null;
+    updateArrowLink(name);
+  }
+  function updateArrowLink(name){
+    if(name && siteMap[name]){
+      arrowBtn.href = siteMap[name];
+      arrowBtn.style.opacity = "1";
+      arrowBtn.style.pointerEvents = "auto";
+    }else{
+      arrowBtn.href = "#";
+      arrowBtn.style.opacity = "0.3";
+      arrowBtn.style.pointerEvents = "none";
+    }
+  }
+
+  document.getElementById('leftRail').addEventListener('mouseover', e=>{
+    const li = e.target.closest('.rail-item');
+    if(!li) return;
+    const name = li.querySelector('.rail-label').textContent.trim();
+    if(siteMap[name]) {
+      arrowBtn.href = siteMap[name];
+      arrowBtn.style.opacity = "1";
+      arrowBtn.style.pointerEvents = "auto";
+    }
+  });
+  document.getElementById('leftRail').addEventListener('mouseleave', ()=>{ initArrowFromActive(); });
+
+  /* -------------------- SVG 渲染 -------------------- */
+  const svg = document.getElementById('cosmos');
+  let currentRole = 'PKM EXPERT';
+
+  function render(role){
+    const ds = DATASETS[role];
+    svg.innerHTML = "";
+
+    // 线
+    const gLinks = document.createElementNS("http://www.w3.org/2000/svg","g");
+    ds.links.forEach(([from,to])=>{
+      const p1 = ds.skills.find(s=>s.id===from);
+      const p2 = ds.skills.find(s=>s.id===to);
+      if(!p1 || !p2) return;
+      const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+      line.setAttribute("x1", p1.x); line.setAttribute("y1", p1.y);
+      line.setAttribute("x2", p2.x); line.setAttribute("y2", p2.y);
+      line.setAttribute("class","link");
+      line.dataset.from = from; line.dataset.to = to;
+      gLinks.appendChild(line);
+    });
+    svg.appendChild(gLinks);
+
+    // 中心标题
+    const center = document.createElementNS("http://www.w3.org/2000/svg","text");
+    center.setAttribute("x",600); center.setAttribute("y",350);
+    center.setAttribute("class","center-label");
+    center.innerHTML = ds.center.split("\n").map((t,i)=>`<tspan x="600" dy="${i?16:0}">${t}</tspan>`).join("");
+    svg.appendChild(center);
+
+    // 节点
+    const gNodes = document.createElementNS("http://www.w3.org/2000/svg","g");
+    ds.skills.forEach(s=>{
+      const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+      g.setAttribute("class","node");
+      g.setAttribute("data-id", s.id);
+      g.setAttribute("data-level", s.level);
+      g.setAttribute("transform", `translate(${s.x},${s.y})`);
+      const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+      t.textContent = s.label;
+      g.appendChild(c); g.appendChild(t);
+      gNodes.appendChild(g);
+    });
+    svg.appendChild(gNodes);
+
+    // 交互
+    wireHoverInteractions();
+    applyMode();
+  }
+
+  function applyMode(){
+    const nodes = svg.querySelectorAll('.node');
+    nodes.forEach(n=>{
+      const lvl = n.getAttribute('data-level');
+      const active = (currentMode==="beg" && lvl==="beg") || (currentMode==="pro" && lvl==="pro");
+      n.classList.toggle('dim', !active);
+    });
+
+    const ds = DATASETS[currentRole];
+    const lines = svg.querySelectorAll('.link');
+    const nodeMap = Object.fromEntries(ds.skills.map(s=>[s.id,s]));
+    lines.forEach(line=>{
+      const a = nodeMap[line.dataset.from], b = nodeMap[line.dataset.to];
+      const aHit = (currentMode==="beg" && a.level==="beg") || (currentMode==="pro" && a.level==="pro");
+      const bHit = (currentMode==="beg" && b.level==="beg") || (currentMode==="pro" && b.level==="pro");
+      line.classList.toggle('dim', !(aHit || bHit));
+    });
+  }
+
+  function wireHoverInteractions(){
+    const lines = Array.from(svg.querySelectorAll('.link'));
+    const nodes = Array.from(svg.querySelectorAll('.node'));
+    const byId  = Object.fromEntries(nodes.map(n=>[n.dataset.id,n]));
+
+    const adj = {};
+    lines.forEach(l=>{ const a = l.dataset.from, b=l.dataset.to; (adj[a] ||= new Set()).add(b); (adj[b] ||= new Set()).add(a); });
+
+    nodes.forEach(n=>{
+      n.addEventListener('mouseenter', ()=>{
+        const id = n.dataset.id;
+        n.classList.add('focus');
+        (adj[id]||[]).forEach(nb=>{
+          byId[nb]?.classList.add('focus');
+          lines.filter(l=>(l.dataset.from===id && l.dataset.to===nb) || (l.dataset.to===id && l.dataset.from===nb))
+               .forEach(l=>l.classList.add('focus'));
+        });
+      });
+      n.addEventListener('mouseleave', ()=>{
+        n.classList.remove('focus');
+        nodes.forEach(x=>x.classList.remove('focus'));
+        lines.forEach(l=>l.classList.remove('focus'));
+      });
+    });
+  }
+
+  /* -------------------- URL role 参数（放在 DATASETS 之后，避免引用错误） -------------------- */
+  const params = new URLSearchParams(window.location.search);
+  const roleFromURL = params.get('role');
+
+  let initialRole = 'PKM EXPERT';
+  if (roleFromURL && DATASETS[roleFromURL]) { initialRole = roleFromURL; }
+
+
+  /* -------------------- 退出过渡 -------------------- */
+  function exitToCosmos(){
+    if (exitToCosmos.lock) return; // 防抖
+    exitToCosmos.lock = true;
+    document.body.classList.remove('fade-in');
+    document.body.classList.add('fade-out');
+    setTimeout(()=>{ window.location.href = "cosmosv4.html"; }, 700);
+  }
+
+  // 点击空白退出（保留 safeStage 的阻止冒泡）
+  document.addEventListener('click', (e)=>{
+    if( e.target.closest('.left-rail') || e.target.closest('.arrow-btn') || e.target.closest('.frame') || e.target.closest('.safe-stage') ) return;
+    exitToCosmos();
+  });
+  document.getElementById('safeStage')?.addEventListener('click', e=>e.stopPropagation());
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') exitToCosmos(); });
+
+  /* -------------------- 初始化：入场 + 渲染 -------------------- */
+  window.addEventListener('DOMContentLoaded', ()=>{
+    // 页面级入场
+    requestAnimationFrame(()=>{
+      document.body.classList.add('fade-in','has-enter');
+    });
+
+    // 渲染初始角色
+    currentRole = initialRole;
+    render(currentRole);
+
+    // 同步左侧导航 active 状态
+    document.querySelectorAll('#leftRail .rail-item').forEach(item=>{
+      const name = item.querySelector('.rail-label').textContent.trim();
+      item.classList.toggle('active', name === currentRole);
+    });
+    initArrowFromActive();
+  });
+</script>
+</body>
+</html>
